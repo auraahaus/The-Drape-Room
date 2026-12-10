@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step, so it loads fast
 | --- | --- |
 | `index.html` | All page content. Edit text here. |
 | `styles.css` | Design. Brand colours and fonts are at the top in `:root`. |
-| `main.js` | Mobile menu, palette preview, enquiry form. |
+| `assets/site.js` | Mobile menu, palette preview, enquiry form. |
 | `api/inquiry.js` | Vercel serverless function that emails form enquiries. |
 | `404.html` | Not-found page. |
 | `og-image.png` | Image shown when the link is shared on social/text. |
@@ -19,7 +19,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step, so it loads fast
 
 ## Deploying on Vercel
 
-1. Project Settings → Build & Deployment → **Framework Preset: Other**. Leave Build Command and Output Directory empty.
+1. `vercel.json` already sets the framework to **Other** (plain static site), so no build settings are needed. Don't add a root-level `main.js`, `index.js` or `server.js`: Vercel may treat it as a server app.
 2. Push to `main`. Vercel deploys automatically.
 3. Project Settings → Domains → add `thedraperoom.ca` and `www.thedraperoom.ca`, then add the DNS records Vercel shows you in GoDaddy.
 
@@ -38,7 +38,7 @@ To have enquiries arrive straight in your inbox:
 
 ## Changing the contact email
 
-Search for `hq@auraahaus.ca` and replace it in `index.html`, `main.js` and `api/inquiry.js`.
+Search for `hq@auraahaus.ca` and replace it in `index.html`, `assets/site.js` and `api/inquiry.js`.
 
 ## After launch
 
