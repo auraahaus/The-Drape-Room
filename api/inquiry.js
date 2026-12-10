@@ -5,8 +5,8 @@
 //   RESEND_API_KEY   required to send email. Without it, the site falls back to
 //                    opening the visitor's email app (mailto), so nothing is lost.
 //   INQUIRY_TO       where enquiries go. Default: events@thedraperoom.ca
-//   INQUIRY_FROM     verified sender in Resend. Default: onboarding@resend.dev
-//                    (works for testing; verify thedraperoom.ca in Resend for production)
+//   INQUIRY_FROM     verified sender in Resend. Default: events@thedraperoom.ca
+//                    (thedraperoom.ca is verified in Resend)
 
 const MAX_LEN = 2000;
 
@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
   }
 
   const to = process.env.INQUIRY_TO || "events@thedraperoom.ca";
-  const from = process.env.INQUIRY_FROM || "The Drape Room <onboarding@resend.dev>";
+  const from = process.env.INQUIRY_FROM || "The Drape Room <events@thedraperoom.ca>";
 
   const rows = [
     ["Name", data.name],
