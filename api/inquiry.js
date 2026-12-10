@@ -56,7 +56,13 @@ module.exports = async function handler(req, res) {
   }
 
   const to = process.env.INQUIRY_TO || "events@thedraperoom.ca";
-  const from = process.env.INQUIRY_FROM || "The Drape Room <events@thedraperoom.ca>";
+  const baseFrom = process.env.INQUIRY_FROM || "The Drape Room <events@thedraperoom.ca>";
+  // Show the customer's name as the sender, e.g. "Jane Smith via The Drape Room".
+  const fromMatch = baseFrom.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const fromAddress = fromMatch ? fromMatch[2] : baseFrom.trim();
+  const brand = (fromMatch && fromMatch[1].replace(/"/g, "")) || "The Drape Room";
+  const senderName = data.name.replace(/["<>\\@,;:]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const from = senderName ? `"${senderName} via ${brand}" <${fromAddress}>` : `"${brand}" <${fromAddress}>`;
 
   const rows = [
     ["Name", data.name],
