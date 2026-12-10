@@ -4,90 +4,143 @@
 
   var CONTACT_EMAIL = "hq@auraahaus.ca"; // also update in index.html + api/inquiry.js
 
-  /* Year */
-  document.querySelectorAll("[data-year]").forEach(function (el) {
-    el.textContent = String(new Date().getFullYear());
+  var FABRICS = [
+    { id: "creme", name: "Crème", no: "No. 01", hex: "#E9DFCB" },
+    { id: "blanc", name: "Blanc", no: "No. 02", hex: "#F8F6F1" },
+    { id: "noir",  name: "Noir",  no: "No. 03", hex: "#2A2725" },
+    { id: "rouge", name: "Rouge", no: "No. 04", hex: "#7A0E1C" },
+    { id: "taupe", name: "Taupe", no: "No. 05", hex: "#9A8E82" },
+    { id: "ciel",  name: "Ciel",  no: "No. 06", hex: "#A9C4DC" }
+  ];
+  var FINISHES = { velvet: "Velvet", satin: "Satin", matte: "Matte" };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var state = { picked: "creme", hovered: null, finish: "velvet", tour: !reduceMotion };
+  var scene = null;
+
+  function $(sel) { return document.querySelector(sel); }
+  function $all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function byId(id) { for (var i = 0; i < FABRICS.length; i++) if (FABRICS[i].id === id) return FABRICS[i]; return FABRICS[0]; }
+
+  /* Year + dateline */
+  $all("[data-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
+  var today = $("[data-today]");
+  if (today) {
+    try { today.textContent = new Date().toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); } catch (e) {}
+  }
+
+  /* Fabric index (sidebar) */
+  var index = $("[data-fabric-index]");
+  if (index) {
+    FABRICS.forEach(function (f) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="chip" style="--c:' + f.hex + '"></span><span class="name">' + f.name + '</span><span class="no">' + f.no + "</span>";
+      index.appendChild(li);
+    });
+  }
+
+  /* Swatch buttons under the tour */
+  var row = $("[data-swatch-row]");
+  var swatchButtons = [];
+  var leaveTimer = null;
+  if (row) {
+    FABRICS.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch-btn";
+      b.setAttribute("aria-label", "Show the room in " + f.name);
+      b.setAttribute("aria-pressed", String(f.id === state.picked));
+      b.style.setProperty("--c", f.hex);
+      b.innerHTML = "<span></span>";
+      b.addEventListener("click", function () { clearTimeout(leaveTimer); state.picked = f.id; state.hovered = null; render(); });
+      b.addEventListener("mouseenter", function () { clearTimeout(leaveTimer); state.hovered = f.id; render(); });
+      b.addEventListener("focus", function () { clearTimeout(leaveTimer); state.hovered = f.id; render(); });
+      ["mouseleave", "blur"].forEach(function (ev) {
+        b.addEventListener(ev, function () { clearTimeout(leaveTimer); leaveTimer = setTimeout(function () { state.hovered = null; render(); }, 140); });
+      });
+      b._id = f.id;
+      row.appendChild(b);
+      swatchButtons.push(b);
+    });
+  }
+
+  /* Finish buttons */
+  $all("[data-finish]").forEach(function (b) {
+    b.addEventListener("click", function () { state.finish = b.getAttribute("data-finish"); render(); });
   });
 
-  /* Header border on scroll */
-  var header = document.querySelector("[data-header]");
-  function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  /* Tour toggle */
+  var tourBtn = $("[data-tour-toggle]");
+  if (tourBtn) tourBtn.addEventListener("click", function () { state.tour = !state.tour; if (scene) scene.setAuto(state.tour); render(); });
 
-  /* Mobile nav */
-  var toggle = document.querySelector("[data-nav-toggle]");
-  var nav = document.querySelector("[data-nav]");
-  if (toggle && nav) {
-    function setOpen(open) {
-      toggle.setAttribute("aria-expanded", String(open));
-      nav.classList.toggle("is-open", open);
+  var paletteField = $("[data-palette-field]");
+
+  function render() {
+    var shown = byId(state.hovered || state.picked);
+    var picked = byId(state.picked);
+    $all("[data-shown-name]").forEach(function (el) { el.textContent = shown.name; });
+    $all("[data-finish-name]").forEach(function (el) { el.textContent = FINISHES[state.finish]; });
+    swatchButtons.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b._id === state.picked));
+      b.classList.toggle("is-shown", b._id === shown.id);
+    });
+    $all("[data-finish]").forEach(function (b) {
+      var on = b.getAttribute("data-finish") === state.finish;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    if (tourBtn) {
+      tourBtn.textContent = state.tour ? "Pause tour" : "Auto tour";
+      tourBtn.classList.toggle("is-on", state.tour);
+      tourBtn.setAttribute("aria-pressed", String(state.tour));
     }
-    toggle.addEventListener("click", function () {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
-    });
-    nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setOpen(false); }); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    if (canvas) canvas.setAttribute("aria-label", "3D model of a draped room with a corner entrance and a photo booth inside, shown in " + shown.name + " " + FINISHES[state.finish].toLowerCase());
+    if (paletteField) paletteField.placeholder = "e.g. " + picked.name + ", " + FINISHES[state.finish];
+    if (scene) { scene.setFabric(shown.hex); scene.setFinish(state.finish); scene.wake && scene.wake(); }
   }
 
-  /* Palette studio: recolour the stage */
-  var stage = document.querySelector("[data-stage]");
-  var nameEl = document.querySelector("[data-palette-name]");
-  var group = document.querySelector("[data-swatches]");
-  var paletteField = document.querySelector("[data-palette-field]");
-  var customInput = document.querySelector("[data-custom-color]");
-  var customLabel = customInput ? customInput.closest(".swatch-custom") : null;
-  var lastChosen = "";
-
-  function applyColour(hex, name) {
-    if (stage) stage.style.setProperty("--drape", hex);
-    if (nameEl) nameEl.textContent = name;
-    lastChosen = name;
-  }
-
-  if (group) {
-    var radios = Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));
-    function select(btn, focus) {
-      radios.forEach(function (r) {
-        var on = r === btn;
-        r.setAttribute("aria-checked", String(on));
-        r.tabIndex = on ? 0 : -1;
-      });
-      if (customLabel) customLabel.classList.remove("is-active");
-      applyColour(btn.dataset.color, btn.dataset.name);
-      if (focus) btn.focus();
+  /* 3D scene: start when the canvas is near the viewport */
+  var canvas = $("[data-tour-canvas]");
+  function startScene() {
+    if (scene || !canvas || typeof window.DrapeScene !== "function") return;
+    try {
+      scene = window.DrapeScene(canvas, function () { state.tour = false; render(); });
+    } catch (e) { scene = null; }
+    if (!scene) {
+      var fb = $("[data-tour-fallback]");
+      if (fb) fb.hidden = false;
+      canvas.hidden = true;
+      if (tourBtn) tourBtn.hidden = true;
+      return;
     }
-    radios.forEach(function (r, i) {
-      r.tabIndex = r.getAttribute("aria-checked") === "true" ? 0 : -1;
-      r.addEventListener("click", function () { select(r, false); });
-      r.addEventListener("keydown", function (e) {
-        var next = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = radios[(i + 1) % radios.length];
-        if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = radios[(i - 1 + radios.length) % radios.length];
-        if (next) { e.preventDefault(); select(next, true); }
-      });
-    });
+    scene.setAuto(state.tour);
+    render();
+  }
+  if (canvas) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { io.disconnect(); startScene(); }
+      }, { rootMargin: "300px" });
+      io.observe(canvas);
+    } else {
+      startScene();
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && scene && scene.wake) scene.wake(); });
   }
 
-  if (customInput && customLabel) {
-    customInput.addEventListener("input", function () {
-      var hex = customInput.value;
-      customLabel.style.setProperty("--sw", hex);
-      customLabel.classList.add("is-active");
-      if (group) group.querySelectorAll('[role="radio"]').forEach(function (r) { r.setAttribute("aria-checked", "false"); });
-      applyColour(hex, "your colour (" + hex.toUpperCase() + ")");
-    });
-  }
+  render();
 
-  /* Carry the previewed colour into the enquiry form if it's still empty */
-  document.querySelectorAll('a[href="#enquire"]').forEach(function (a) {
+  /* Carry the chosen colour + finish into the form if it's still empty */
+  $all('a[href="#coupon"]').forEach(function (a) {
     a.addEventListener("click", function () {
-      if (paletteField && !paletteField.value && lastChosen) paletteField.value = lastChosen;
+      if (paletteField && !paletteField.value && (state.picked !== "creme" || state.finish !== "velvet")) {
+        paletteField.value = byId(state.picked).name + ", " + FINISHES[state.finish];
+      }
     });
   });
 
   /* Enquiry form */
-  var form = document.querySelector("[data-enquiry-form]");
+  var form = $("[data-enquiry-form]");
   if (!form) return;
   var status = form.querySelector("[data-form-status]");
   var submit = form.querySelector("[data-submit]");
@@ -116,17 +169,16 @@
       "Phone: " + (data.phone || "-"),
       "Event date: " + data.date,
       "Event type: " + data.eventType,
-      "Room size: " + data.roomSize,
+      "Room: " + data.roomSize,
       "Venue: " + (data.venue || "-"),
       "Guests: " + (data.guests || "-"),
-      "Palette: " + (data.palette || "-"),
+      "Colours: " + (data.palette || "-"),
       "",
       data.message || ""
     ];
-    var href = "mailto:" + CONTACT_EMAIL +
+    window.location.href = "mailto:" + CONTACT_EMAIL +
       "?subject=" + encodeURIComponent("Drape Room enquiry: " + data.eventType + " on " + data.date) +
       "&body=" + encodeURIComponent(lines.join("\n"));
-    window.location.href = href;
   }
 
   form.addEventListener("submit", function (e) {
@@ -135,15 +187,12 @@
 
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = String(v).trim(); });
+    if (!data.palette) data.palette = byId(state.picked).name + ", " + FINISHES[state.finish] + " (from the tour)";
 
     submit.disabled = true;
     setStatus("Sending…");
 
-    fetch("/api/inquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    })
+    fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; }); })
       .then(function (r) {
         if (r.res.ok) {

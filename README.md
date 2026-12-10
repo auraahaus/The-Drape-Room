@@ -10,7 +10,9 @@ Plain HTML, CSS and JavaScript. No framework and no build step, so it loads fast
 | --- | --- |
 | `index.html` | All page content. Edit text here. |
 | `styles.css` | Design. Brand colours and fonts are at the top in `:root`. |
-| `assets/site.js` | Mobile menu, palette preview, enquiry form. |
+| `assets/site.js` | Colour swatches, fabric finishes, tour controls, enquiry form. |
+| `assets/scene.js` | The 3D draped-room tour (WebGL, no libraries). |
+| `assets/img/` | Fabric finish photos (velvet, satin, matte). |
 | `api/inquiry.js` | Vercel serverless function that emails form enquiries. |
 | `404.html` | Not-found page. |
 | `og-image.png` | Image shown when the link is shared on social/text. |
@@ -43,4 +45,4 @@ Search for `hq@auraahaus.ca` and replace it in `index.html`, `assets/site.js` an
 ## After launch
 
 - Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://www.thedraperoom.ca/sitemap.xml`.
-- Replace the illustrated room with real photos of the set once you have them.
+- Once you have event photos, swap the fabric plates in **Society pages** and the lead photo on the **Front page** for real shots of the set.
