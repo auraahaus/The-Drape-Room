@@ -195,6 +195,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Colophon */
 .colophon { margin-top: 56px; border-top: 3px double var(--ink); padding-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 11px; letter-spacing: .14em; color: var(--ink-soft); }
 .colophon a { color: var(--ink-soft); }
+.colophon .social { flex-basis: 100%; display: flex; justify-content: center; gap: 1rem; margin: 10px 0 0; }
+.colophon .soc { color: var(--ink); display: inline-flex; }
+.colophon .soc:hover { color: var(--ink-soft); }
 .colophon-name { font-family: var(--display); font-size: 22px; letter-spacing: 0; text-transform: none; color: var(--ink); }
 
 /* Simple pages (404) */
