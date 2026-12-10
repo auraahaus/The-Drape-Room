@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thedraperoom.ca/sitemap.xml
+Sitemap: https://www.thedraperoom.ca/sitemap.xml

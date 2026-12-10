@@ -1,6 +1,6 @@
 # The Drape Room
 
-Website for The Drape Room, a luxury draped photo booth experience in Toronto & the GTA. Our 8×10 or 10×10 ft draped set is styled to match any event's palette. Built for weddings, galas and brand activations. Live at [thedraperoom.ca](https://thedraperoom.ca).
+Website for The Drape Room, a luxury draped photo booth experience in Toronto & the GTA. Our 8×10 or 10×10 ft draped set is styled to match any event's palette. Built for weddings, galas and brand activations. Live at [www.thedraperoom.ca](https://www.thedraperoom.ca).
 
 ## Stack
 
@@ -21,7 +21,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step, so it loads fast
 
 1. `vercel.json` already sets the framework to **Other** (plain static site), so no build settings are needed. Don't add a root-level `main.js`, `index.js` or `server.js`: Vercel may treat it as a server app.
 2. Push to `main`. Vercel deploys automatically.
-3. Project Settings → Domains → add `thedraperoom.ca` and `www.thedraperoom.ca`, then add the DNS records Vercel shows you in GoDaddy.
+3. Domains: `www.thedraperoom.ca` is the main address; `thedraperoom.ca` redirects to it.
 
 ## Enquiry form email
 
@@ -42,5 +42,5 @@ Search for `hq@auraahaus.ca` and replace it in `index.html`, `assets/site.js` an
 
 ## After launch
 
-- Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://thedraperoom.ca/sitemap.xml`.
+- Add the site to [Google Search Console](https://search.google.com/search-console) and submit `https://www.thedraperoom.ca/sitemap.xml`.
 - Replace the illustrated room with real photos of the set once you have them.
