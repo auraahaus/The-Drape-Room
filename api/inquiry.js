@@ -4,7 +4,7 @@
 // Environment variables (Vercel > Project > Settings > Environment Variables):
 //   RESEND_API_KEY   required to send email. Without it, the site falls back to
 //                    opening the visitor's email app (mailto), so nothing is lost.
-//   INQUIRY_TO       where enquiries go. Default: hq@auraahaus.ca
+//   INQUIRY_TO       where enquiries go. Default: events@thedraperoom.ca
 //   INQUIRY_FROM     verified sender in Resend. Default: onboarding@resend.dev
 //                    (works for testing; verify thedraperoom.ca in Resend for production)
 
@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ fallback: true });
   }
 
-  const to = process.env.INQUIRY_TO || "hq@auraahaus.ca";
+  const to = process.env.INQUIRY_TO || "events@thedraperoom.ca";
   const from = process.env.INQUIRY_FROM || "The Drape Room <onboarding@resend.dev>";
 
   const rows = [

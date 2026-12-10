@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var CONTACT_EMAIL = "hq@auraahaus.ca"; // also update in index.html + api/inquiry.js
+  var CONTACT_EMAIL = "events@thedraperoom.ca"; // also update in index.html + api/inquiry.js
 
   var FABRICS = [
     { id: "creme", name: "Crème", no: "No. 01", hex: "#E9DFCB" },

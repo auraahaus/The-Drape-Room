@@ -34,13 +34,13 @@ To have enquiries arrive straight in your inbox:
 1. Create a free account at [resend.com](https://resend.com) and create an API key.
 2. In Vercel → Settings → Environment Variables, add:
    - `RESEND_API_KEY` = your key
-   - `INQUIRY_TO` = the inbox for enquiries (defaults to `hq@auraahaus.ca`)
+   - `INQUIRY_TO` = the inbox for enquiries (defaults to `events@thedraperoom.ca`)
    - `INQUIRY_FROM` = e.g. `The Drape Room <enquiries@thedraperoom.ca>` once you verify `thedraperoom.ca` in Resend (until then it sends from Resend's test address)
 3. Redeploy.
 
 ## Changing the contact email
 
-Search for `hq@auraahaus.ca` and replace it in `index.html`, `assets/site.js` and `api/inquiry.js`.
+Search for `events@thedraperoom.ca` and replace it in `index.html`, `assets/site.js` and `api/inquiry.js`.
 
 ## After launch
 
