@@ -2,7 +2,19 @@
    Exposes window.DrapeScene(canvas, onInteract) -> { setFabric, setFinish, setAuto, destroy } or null. */
 (function () {
 "use strict";
-function buildScene(canvas, onInteract) {
+const BACKDROPS = {
+  // Seamless "infinity cove" backdrops: floor colour, wall colour, ceiling colour, [glow strength, glow radius]
+  void:      null,
+  noir:      { floor: '#1B1816', wall: '#2B2622', top: '#0D0B0A', glow: [0.55, 16] },
+  champagne: { floor: '#CDBFA8', wall: '#E7DDCC', top: '#F1EBE0', glow: [0.10, 18] },
+  greige:    { floor: '#8F857B', wall: '#B3A99E', top: '#C9C1B7', glow: [0.18, 16] },
+  bordeaux:  { floor: '#2A0C10', wall: '#4A141B', top: '#1A0709', glow: [0.45, 16] },
+  // Floating: no floor or walls. The room hovers over a soft shadow in a dark, glowing void (CSS gradient behind a transparent canvas).
+  ember:    { float: true, pool: '#B08A5E', poolA: 0.42, css: 'radial-gradient(ellipse 70% 75% at 50% 46%, #3B2F27 0%, #211B17 42%, #0D0B0A 78%, #080707 100%)', fog: '#120F0D' },
+  midnight: { float: true, pool: '#7D86A8', poolA: 0.34, css: 'radial-gradient(ellipse 70% 75% at 50% 46%, #2A2C36 0%, #17181F 42%, #0A0A0E 78%, #060608 100%)', fog: '#0E0F14' }
+};
+function buildScene(canvas, onInteract, opts) {
+    const bd = BACKDROPS[(opts && opts.backdrop) || 'void'] || null;
     const gl = canvas.getContext('webgl2', { antialias: true });
     if (!gl) return null;
     const lin = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.pow(c / 255, 2.2)); };
@@ -114,7 +126,20 @@ function buildScene(canvas, onInteract) {
       return [x, H - 0.75 + 0.8 - vv * 1.6 * (0.45 + 0.55 * sag), HD2 + 0.35 + 0.28 * Math.sin(Math.PI * vv) * sag + 0.06 * Math.sin(vv * 22 + uu * 3) * sag];
     }), fabric);
     add(xf(pleat(W + 0.4, 0.8, (v) => H - 0.75 + v * 0.8), { t: [0, 0, HD2 + 0.4] }), fabric);
-    add(grid(1, 1, (u, v) => [(u - 0.5) * 110, 0, (v - 0.5) * 110]), M('#2A2830', { rough: 0.28, kind: 2 }));
+    if (bd && bd.float) {
+      /* no floor: the shadow quad is added after the rest of the scene */
+    } else if (!bd) {
+      add(grid(1, 1, (u, v) => [(u - 0.5) * 110, 0, (v - 0.5) * 110]), M('#2A2830', { rough: 0.28, kind: 2 }));
+    } else {
+      // Profile of a photo-studio cove: flat floor, a wide curve up into the wall, then a domed ceiling.
+      const R0 = 60, RC = 22, WH = 46, prof = [];
+      for (let k = 0; k <= 14; k++) prof.push([(k / 14) * R0, -0.01]);
+      for (let k = 1; k <= 20; k++) { const t = -Math.PI / 2 + (k / 20) * Math.PI / 2; prof.push([R0 + RC * Math.cos(t), RC + RC * Math.sin(t)]); }
+      for (let k = 1; k <= 6; k++) prof.push([R0 + RC, RC + (k / 6) * (WH - RC)]);
+      for (let k = 1; k <= 14; k++) { const t = (k / 14) * Math.PI / 2; prof.push([(R0 + RC) * Math.cos(t), WH + 30 * Math.sin(t)]); }
+      const nP = prof.length - 1;
+      add(grid(128, nP, (u, v) => { const q = prof[Math.round(v * nP)], a = u * Math.PI * 2; return [1 + Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]]; }), M('#000000', { kind: 4 }));
+    }
     add(xf(box(W, 0.18, D), { t: [0, 0.09, 0] }), M('#ECE6DC', { rough: 0.25, kind: 2 }));
     add(xf(box(3.4, 0.02, 7), { t: [XO, 0.01, HD2 + 3.6] }), M('#e7e0d4', { rough: 0.85, kind: 2 }));
     const S1 = HD2 + 3.2, S2 = HD2 + 6.2;
@@ -151,14 +176,15 @@ function buildScene(canvas, onInteract) {
       add(merge(ps), M('#f4efe8', { rough: 0.7 }));
     });
 
+    if (bd && bd.float) add(grid(1, 1, (u, v) => [0.5 + (u - 0.5) * 34, -3.4, 3 + (v - 0.5) * 32]), M('#000000', { kind: 5 }));
     const vs = `#version 300 es
-in vec3 aPos; in vec3 aNor; in vec2 aUv; uniform mat4 uVP; out vec3 vPos; out vec3 vNor; out vec2 vUv;
-void main(){ vPos=aPos; vNor=aNor; vUv=aUv; gl_Position=uVP*vec4(aPos,1.0); }`;
+in vec3 aPos; in vec3 aNor; in vec2 aUv; uniform mat4 uVP; uniform float uLift, uKind; out vec3 vPos; out vec3 vNor; out vec2 vUv;
+void main(){ vec3 p=aPos; if(uKind<4.5) p.y+=uLift; vPos=aPos; vNor=aNor; vUv=aUv; gl_Position=uVP*vec4(p,1.0); }`;
     const f = (x) => x.toFixed(2);
     const fs = `#version 300 es
 precision highp float;
 in vec3 vPos; in vec3 vNor; in vec2 vUv;
-uniform vec3 uCam, uColor, uEmissive, uBg; uniform float uRough, uMetal, uKind, uSheen, uGloss; uniform sampler2D uTex;
+uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss; uniform sampler2D uTex;
 uniform vec3 uDirD[3]; uniform vec3 uDirC[3];
 uniform vec3 uPP[14]; uniform vec3 uPC[14]; uniform vec4 uPS[14]; uniform float uPR[14]; uniform int uPN;
 out vec4 o;
@@ -173,12 +199,22 @@ void main(){
     float s=h(vec2(floor(vPos.x*55.0+vPos.z*55.0),1.0)); float f=h(floor(vec2(vPos.x*90.0+vPos.z*90.0, vPos.y*30.0)));
     base*=0.93+0.05*s+0.03*f; ao*=mix(0.6,1.0,smoothstep(0.0,1.4,vPos.y));
   }
-  if(uKind>1.5&&uKind<2.5){
+  if((uKind>1.5&&uKind<2.5)||uKind>3.5){
     float d=min(${f(W/2)}-abs(vPos.x), ${f(HD2)}-abs(vPos.z)); if(d>0.0) ao*=1.0-0.45*exp(-d*3.0);
     ao*=1.0-0.6*blob(vPos.xz, vec2(${f(BX)},${f(BZ)}), vec2(0.9,1.25));
     ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},-2.50), vec2(0.55)); ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},2.50), vec2(0.55));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S1)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S1)}), vec2(0.35));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S2)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S2)}), vec2(0.35));
+  }
+  if(uKind>4.5){ float d=length(vUv-0.5)*2.0; float a=exp(-d*d*3.4)*(1.0-smoothstep(0.8,1.0,d)); o=vec4(uBdF, a*uBdP.x); return; }
+  if(uKind>3.5){
+    vec2 q=vPos.xz-vec2(1.0,0.0); float r=length(q); float y=vPos.y;
+    float t=smoothstep(0.0,1.0,clamp((y+max(r-22.0,0.0)*0.45)/34.0,0.0,1.0));
+    vec3 c=mix(uBdF,uBdW,t); c=mix(c,uBdT,smoothstep(34.0,74.0,y));
+    vec2 g=vPos.xz-vec2(0.0,1.5); c*=1.0+uBdP.x*exp(-dot(g,g)/(uBdP.y*uBdP.y));
+    float od=max(abs(vPos.x)-${f(W/2)}, abs(vPos.z)-${f(HD2)}); if(od>0.0&&y<1.0) ao*=1.0-0.38*exp(-od*0.7);
+    c*=mix(0.97,1.0,h(floor(gl_FragCoord.xy)));
+    o=vec4(clamp(c*ao,0.0,1.0),1.0); return;
   }
   vec3 hemi=mix(vec3(0.02,0.014,0.01), vec3(1.0,0.88,0.74), N.y*0.5+0.5)*0.42;
   vec3 diff=hemi; vec3 spec=vec3(0.0);
@@ -203,7 +239,7 @@ void main(){
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
     gl.useProgram(prog);
-    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     const aPos = gl.getAttribLocation(prog, 'aPos'), aNor = gl.getAttribLocation(prog, 'aNor'), aUv = gl.getAttribLocation(prog, 'aUv');
     meshes.forEach((m) => {
       m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
@@ -238,10 +274,15 @@ void main(){
     lights.push({ p: [BX + 0.9, B[1] + 0.35, BZ], c: [0.6, 0.4, 1.0], s: [1, 0, 0, -2], r: 4 });
     gl.uniform3fv(U.uPP, lights.flatMap((l) => l.p)); gl.uniform3fv(U.uPC, lights.flatMap((l) => l.c));
     gl.uniform4fv(U.uPS, lights.flatMap((l) => l.s)); gl.uniform1fv(U.uPR, lights.map((l) => l.r)); gl.uniform1i(U.uPN, lights.length);
-    const bg = lin('#16171F'); gl.uniform3fv(U.uBg, bg); gl.uniform1i(U.uTex, 0);
-    gl.enable(gl.DEPTH_TEST); gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
+    const srgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
+    const bg = lin(bd ? (bd.float ? bd.fog : bd.wall) : '#16171F'); gl.uniform3fv(U.uBg, bd ? bg.map((x) => x * 0.8) : bg); gl.uniform1i(U.uTex, 0);
+    if (bd && bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.pool)); gl.uniform3fv(U.uBdP, [bd.poolA, 0, 0]); }
+    if (bd && !bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.floor)); gl.uniform3fv(U.uBdW, srgb(bd.wall)); gl.uniform3fv(U.uBdT, srgb(bd.top)); gl.uniform3fv(U.uBdP, [bd.glow[0], bd.glow[1], 0]); }
+    gl.enable(gl.DEPTH_TEST);
+    if (bd && bd.float) { canvas.style.background = bd.css; gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+    else if (bd) { const t = srgb(bd.top); gl.clearColor(t[0], t[1], t[2], 1); } else gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
 
-    const st = { theta: 0.12, phi: 1.42, rad: 31, vt: 0, vp: 0, auto: true, from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
+    const st = { theta: 0.12, phi: 1.42, rad: 31, vt: 0, vp: 0, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
     let drag = null;
     const stopAuto = () => { if (st.auto) { st.auto = false; if (onInteract) onInteract(); } };
     let engaged = false;
@@ -267,6 +308,7 @@ void main(){
       if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, canvas.width, canvas.height);
       if (st.auto) st.theta += 0.0012;
+      if (bd && bd.float) { const tt = performance.now() / 1000; gl.uniform1f(U.uLift, st.still ? 0 : 0.18 * Math.sin(tt * 0.9)); } else gl.uniform1f(U.uLift, 0);
       st.theta += st.vt; st.phi = Math.min(Math.PI * 0.49, Math.max(0.15, st.phi + st.vp)); st.vt *= 0.88; st.vp *= 0.88;
       if (st.t0) { const k = Math.min(1, (performance.now() - st.t0) / 700); const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; fabric.color = st.from.map((v, i) => v + (st.to[i] - v) * e); if (k === 1) st.t0 = 0; }
       const tg = [1, 4, 0]; const eye = [tg[0] + st.rad * Math.sin(st.phi) * Math.sin(st.theta), tg[1] + st.rad * Math.cos(st.phi), tg[2] + st.rad * Math.sin(st.phi) * Math.cos(st.theta)];

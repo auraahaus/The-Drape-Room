@@ -89,8 +89,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tour-intro { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
 .tour-intro .kicker { font-size: 12px; letter-spacing: .18em; }
 .tour-figure { margin: 0; border: 1px solid var(--ink); padding: 8px; background: var(--paper-light); display: flex; flex-direction: column; gap: 8px; }
-.tour-canvas { display: block; width: 100%; height: clamp(340px, 52vw, 580px); background: var(--night); touch-action: pan-y; cursor: grab; }
+.tour-canvas { display: block; width: 100%; height: clamp(340px, 52vw, 580px); background: radial-gradient(ellipse 70% 75% at 50% 46%, #2A2C36 0%, #17181F 42%, #0A0A0E 78%, #060608 100%); touch-action: pan-y; cursor: grab; }
 .tour-canvas:active { cursor: grabbing; }
+.tour-canvas[hidden] { display: none; }
 .tour-fallback { font-size: 14px; font-style: italic; }
 .tour-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .tour-controls, .swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }

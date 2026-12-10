@@ -104,7 +104,8 @@
   function startScene() {
     if (scene || !canvas || typeof window.DrapeScene !== "function") return;
     try {
-      scene = window.DrapeScene(canvas, function () { state.tour = false; render(); });
+      var bgParam = (location.search.match(/[?&]bg=([a-z]+)/) || [])[1];
+      scene = window.DrapeScene(canvas, function () { state.tour = false; render(); }, { backdrop: bgParam || canvas.getAttribute("data-backdrop") || "void", still: reduceMotion });
     } catch (e) { scene = null; }
     if (!scene) {
       var fb = $("[data-tour-fallback]");
