@@ -35,7 +35,7 @@ To have enquiries arrive straight in your inbox:
 2. In Vercel → Settings → Environment Variables, add:
    - `RESEND_API_KEY` = your key
    - `INQUIRY_TO` = the inbox for enquiries (defaults to `events@thedraperoom.ca`)
-   - `INQUIRY_FROM` = e.g. `The Drape Room <enquiries@thedraperoom.ca>` once you verify `thedraperoom.ca` in Resend (until then it sends from Resend's test address)
+   - `INQUIRY_FROM` = e.g. `The Drape Room <events@thedraperoom.ca>` once you verify `thedraperoom.ca` in Resend (until then it sends from Resend's test address)
 3. Redeploy.
 
 ## Changing the contact email
