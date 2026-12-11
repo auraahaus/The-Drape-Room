@@ -196,7 +196,7 @@ void main(){
   vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0;
   if(uKind>2.5){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
   if(abs(uKind-2.25)<0.05 && N.y>0.5){
-    vec2 t=vPos.xz/1.0; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
+    vec2 t=vec2(vPos.x+vPos.z, vPos.x-vPos.z)*0.70711/1.3333; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
     bool dark=mod(c.x+c.y,2.0)>0.5;
     vec3 ivory=vec3(0.80,0.77,0.71), noir=vec3(0.018,0.017,0.018);
     float vein=h(floor(vPos.xz*14.0))*0.5+h(floor(vPos.xz*5.0+c))*0.5;
