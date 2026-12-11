@@ -140,7 +140,7 @@ function buildScene(canvas, onInteract, opts) {
       const nP = prof.length - 1;
       add(grid(128, nP, (u, v) => { const q = prof[Math.round(v * nP)], a = u * Math.PI * 2; return [1 + Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]]; }), M('#000000', { kind: 4 }));
     }
-    add(xf(box(W, 0.18, D), { t: [0, 0.09, 0] }), M('#ECE6DC', { rough: 0.25, kind: 2 }));
+    add(xf(box(W, 0.18, D), { t: [0, 0.09, 0] }), M('#ECE6DC', { rough: 0.22, kind: 2.25 })); // checkered marble floor (top face)
     add(xf(box(3.4, 0.02, 7), { t: [XO, 0.01, HD2 + 3.6] }), M('#e7e0d4', { rough: 0.85, kind: 2 }));
     const S1 = HD2 + 3.2, S2 = HD2 + 6.2;
     [[XO - 2.3, S1], [XO + 2.3, S1], [XO - 2.3, S2], [XO + 2.3, S2]].forEach(([x, z]) => {
@@ -195,6 +195,14 @@ void main(){
   vec3 V=normalize(uCam-vPos);
   vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0;
   if(uKind>2.5){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
+  if(abs(uKind-2.25)<0.05 && N.y>0.5){
+    vec2 t=vPos.xz/1.0; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
+    bool dark=mod(c.x+c.y,2.0)>0.5;
+    vec3 ivory=vec3(0.80,0.77,0.71), noir=vec3(0.018,0.017,0.018);
+    float vein=h(floor(vPos.xz*14.0))*0.5+h(floor(vPos.xz*5.0+c))*0.5;
+    base=dark? noir*(0.85+0.3*vein) : ivory*(0.94+0.08*vein);
+    base*=mix(0.55,1.0,smoothstep(0.485,0.47,max(g.x,g.y)));
+  }
   if(uKind>0.5&&uKind<1.5){
     float s=h(vec2(floor(vPos.x*55.0+vPos.z*55.0),1.0)); float f=h(floor(vec2(vPos.x*90.0+vPos.z*90.0, vPos.y*30.0)));
     base*=0.93+0.05*s+0.03*f; ao*=mix(0.6,1.0,smoothstep(0.0,1.4,vPos.y));
