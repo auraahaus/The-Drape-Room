@@ -141,7 +141,7 @@ function buildScene(canvas, onInteract, opts) {
       add(grid(128, nP, (u, v) => { const q = prof[Math.round(v * nP)], a = u * Math.PI * 2; return [1 + Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]]; }), M('#000000', { kind: 4 }));
     }
     add(xf(box(W, 0.18, D), { t: [0, 0.09, 0] }), M('#ECE6DC', { rough: 0.22, kind: 2.25 })); // checkered marble floor (top face)
-    add(xf(box(3.4, 0.02, 7), { t: [XO, 0.01, HD2 + 3.6] }), M('#e7e0d4', { rough: 0.85, kind: 2 }));
+    add(xf(box(3.4, 0.02, 7), { t: [XO, 0.01, HD2 + 3.6] }), M('#5C0B16', { rough: 0.95, kind: 2 })); // red carpet
     const S1 = HD2 + 3.2, S2 = HD2 + 6.2;
     [[XO - 2.3, S1], [XO + 2.3, S1], [XO - 2.3, S2], [XO + 2.3, S2]].forEach(([x, z]) => {
       add(merge([xf(cyl(0.06, 0.06, 3, 16), { t: [x, 1.5, z] }), xf(cyl(0.28, 0.3, 0.06, 28), { t: [x, 0.03, z] }), xf(sphere(0.1, 14), { t: [x, 3.02, z] })]), gold);
