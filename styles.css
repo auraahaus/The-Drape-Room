@@ -51,7 +51,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .display-lg { font-family: var(--display); font-size: clamp(44px, 5.4vw, 80px); line-height: .98; letter-spacing: -.02em; }
 .display-md { font-family: var(--display); font-size: clamp(44px, 5vw, 72px); line-height: .98; }
 .display-sm { font-family: var(--display); font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
-.display-ad { font-family: var(--display); font-size: 40px; line-height: 1; }
+.room-name { font-family: var(--display); font-size: 40px; line-height: 1; }
 .section-label { font-size: 12px; letter-spacing: .18em; margin-bottom: 20px; font-weight: 500; }
 .label-head { font-size: 11px; letter-spacing: .16em; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; font-weight: 500; }
 .rule-top { border-top: 3px solid var(--ink); }
@@ -142,10 +142,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Classifieds */
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px 24px; }
-.ad { border: 1px solid var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
-.ad p:last-child { font-size: 15px; line-height: 1.55; }
-.ad-dark { border: 3px double var(--ink); background: var(--ink); color: var(--paper); }
-.ad-dark p:last-child { color: #D8D1C6; }
+.listing { border: 1px solid var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.listing p:last-child { font-size: 15px; line-height: 1.55; }
+.listing-dark { border: 3px double var(--ink); background: var(--ink); color: var(--paper); }
+.listing-dark p:last-child { color: #D8D1C6; }
 
 /* Society pages: colour plates of draped fabric */
 .plate { margin: 0; display: flex; flex-direction: column; gap: 8px; }
