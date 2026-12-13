@@ -158,18 +158,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .classifieds-grid .listing-dark p:last-child { border-left: 0; padding-left: 0; }
 }
 
-/* Society pages: colour plates of draped fabric */
-.plate { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.plate .caption { font-size: 14px; color: var(--ink); }
-.plate-fabric {
-  height: 380px; display: flex; align-items: flex-end; padding: 16px;
-  background:
-    linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.28)),
-    repeating-linear-gradient(90deg, var(--s) 0, var(--c) 14px, var(--c) 22px, var(--s) 38px);
+/* Society pages: framed fabric plates */
+.society-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-bottom: 28px; }
+.society-head .section-label { margin: 0; }
+.society-title { font-family: var(--display); font-size: clamp(34px, 3.6vw, 52px); line-height: 1; }
+.society-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.society-plate { margin: 0; display: flex; flex-direction: column; gap: 18px; }
+.society-plate:nth-child(2) { margin-top: 48px; }
+.society-frame { border: 1px solid var(--ink); padding: 10px; background: var(--paper-light); position: relative; }
+.society-crop { overflow: hidden; aspect-ratio: 4 / 5; }
+.society-frame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(21,20,19,.25); pointer-events: none; }
+.society-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.32); transform-origin: 50% 0; }
+.tone-creme { filter: grayscale(1) contrast(.66) brightness(2.6) sepia(.5) saturate(.9); }
+.tone-noir { filter: grayscale(1) brightness(.95) contrast(1.15); }
+.society-plate figcaption { display: flex; flex-direction: column; gap: 8px; text-align: center; padding: 0 8px; }
+.society-no { font-family: var(--label); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
+.society-line { font-family: var(--display); font-size: 25px; line-height: 1.15; }
+.society-link { font-family: var(--label); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid currentColor; align-self: center; padding-bottom: 2px; }
+@media (max-width: 860px) {
+  .society-row { grid-template-columns: 1fr; gap: 48px; max-width: 460px; margin: 0 auto; }
+  .society-plate:nth-child(2) { margin-top: 0; }
 }
-.plate-fabric span { font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; background: var(--paper); color: var(--ink); padding: 4px 8px; }
-
-/* Letters (FAQ) */
 .letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 32px; }
 .letter { border-top: 1px solid var(--ink); padding-top: 12px; }
 .letter h3 { font-family: var(--display); font-size: 26px; line-height: 1.1; margin-bottom: 8px; }
@@ -218,3 +227,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .eyebrow { font-family: var(--label); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 16px; }
 .simple-page h1 { font-family: var(--display); font-size: clamp(44px, 7vw, 80px); line-height: .98; margin-bottom: 16px; }
 .lede { font-size: 18px; font-style: italic; color: var(--ink-mid); max-width: 520px; }
+
+/* Section pages (Weddings, Corporate) */
+.topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.masthead-sm { justify-content: center; padding: 14px 0; }
+.masthead-sm .nameplate { flex: 1 1 100%; font-size: clamp(44px, 6vw, 84px); }
+.crumbs { font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); padding: 16px 0 0; }
+.crumbs a { color: var(--ink-soft); }
+.sub-hero { padding: 24px 0 40px; display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
+.sub-hero .kicker { font-size: 12px; letter-spacing: .18em; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; }
+.step { border-top: 1px solid var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.step-no { font-family: var(--display); font-size: 56px; line-height: .9; }
+.step-title { font-family: var(--display); font-size: 28px; line-height: 1.1; }
+.step p:last-child { font-size: 15px; line-height: 1.6; }
+.sub-cta { justify-content: center; text-align: center; }
+.sub-cta .coupon-copy { align-items: center; flex-basis: 100%; }
+.sub-cta .coupon-copy p { max-width: 520px; }
+.see-also { margin-top: 32px; font-family: var(--label); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
