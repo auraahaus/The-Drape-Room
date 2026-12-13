@@ -116,6 +116,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Front page */
 .front { display: flex; flex-wrap: wrap; margin-top: 56px; padding-top: 32px; }
 .lead { flex: 3 1 640px; min-width: 0; padding-right: 32px; display: flex; flex-direction: column; gap: 20px; }
+.kicker.exclusive { align-self: flex-start; background: var(--ink); color: var(--paper); padding: 6px 10px; font-weight: 600; }
 .byline { font-size: 11px; letter-spacing: .14em; color: var(--ink-soft); border-top: 1px solid rgba(21,20,19,.25); padding-top: 10px; }
 .lead-figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .lead-figure img { width: 100%; height: 460px; object-fit: cover; object-position: 50% 30%; background: #2B2723; }
