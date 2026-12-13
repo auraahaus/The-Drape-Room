@@ -9,6 +9,7 @@
 //                    (thedraperoom.ca is verified in Resend)
 
 const MAX_LEN = 2000;
+const guard = require("./_guard");
 
 function clean(v) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, MAX_LEN);
@@ -29,8 +30,31 @@ module.exports = async function handler(req, res) {
   }
   body = body || {};
 
-  // Honeypot: bots fill hidden fields. Pretend success.
-  if (clean(body.company)) return res.status(200).json({ ok: true });
+  // Spam protection (see api/_guard.js). Bots are told "ok" so they don't retry or adapt.
+  const drop = (reason) => {
+    console.log("[inquiry] blocked:", reason);
+    return res.status(200).json({ ok: true });
+  };
+
+  // Honeypot: bots fill hidden fields.
+  if (clean(body.company)) return drop("honeypot");
+
+  // Too many submissions from one address.
+  if (guard.rateLimited(guard.clientIp(req))) {
+    console.log("[inquiry] rate limited");
+    return res.status(429).json({ error: "Too many enquiries from this connection. Please email events@thedraperoom.ca or call (647) 334-5323." });
+  }
+
+  // Signed token from /api/form-token, used neither instantly nor after it expires.
+  const tokenState = guard.checkToken(body.t);
+  if (tokenState === "missing") {
+    // The page couldn't fetch a token (or a bot posted directly): real visitors get the email fallback.
+    return res.status(400).json({ fallback: true });
+  }
+  if (tokenState !== "ok") return drop("token " + tokenState);
+
+  // A real visitor types or taps inside the form at least once.
+  if (!(Number(body.i) >= 1)) return drop("no interaction");
 
   const data = {
     name: clean(body.name),
@@ -48,6 +72,14 @@ module.exports = async function handler(req, res) {
   if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
     return res.status(400).json({ error: "Please include your name, a valid email, the event date and event type." });
   }
+
+  // Content checks: links in the name, piles of links, sales pitches.
+  const allText = [data.name, data.venue, data.palette, data.message].join(" \n ");
+  if (guard.linkCount(data.name) > 0) return drop("link in name");
+  if (guard.linkCount(allText) > 2) return drop("too many links");
+  const score = guard.pitchScore(allText);
+  if (score >= 2) return drop("sales pitch (score " + score + ")");
+  const flag = score === 1 ? "[Possible sales pitch] " : "";
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -92,7 +124,7 @@ module.exports = async function handler(req, res) {
         from,
         to: [to],
         reply_to: data.email,
-        subject: `Drape Room enquiry: ${data.eventType} on ${data.date} (${data.name})`,
+        subject: `${flag}Drape Room enquiry: ${data.eventType} on ${data.date} (${data.name})`,
         text,
         html,
       }),

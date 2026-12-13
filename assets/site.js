@@ -144,6 +144,23 @@
   var form = $("[data-enquiry-form]");
   if (!form) return;
   var status = form.querySelector("[data-form-status]");
+
+  /* Spam protection: a signed token fetched on page load, plus a count of real
+     key presses / taps inside the form (see api/_guard.js). */
+  var formToken = "", tokenAt = 0, interactions = 0;
+  function loadToken() {
+    fetch("/api/form-token", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { if (j && j.token) { formToken = j.token; tokenAt = Date.now(); } })
+      .catch(function () {});
+  }
+  loadToken();
+  ["keydown", "pointerdown", "input"].forEach(function (ev) {
+    form.addEventListener(ev, function (e) { if (e.isTrusted) interactions++; }, true);
+  });
+  setInterval(function () { if (Date.now() - tokenAt > 10 * 60 * 60 * 1000) loadToken(); }, 30 * 60 * 1000);
+  var dateInput = form.querySelector('input[type="date"]');
+  if (dateInput) { try { dateInput.min = new Date().toISOString().slice(0, 10); } catch (e) {} }
   var submit = form.querySelector("[data-submit]");
 
   function setStatus(msg, kind) {
@@ -189,11 +206,12 @@
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = String(v).trim(); });
     if (!data.palette) data.palette = byId(state.picked).name + ", " + FINISHES[state.finish] + " (from the tour)";
+    var payload = Object.assign({}, data, { t: formToken, i: interactions });
 
     submit.disabled = true;
     setStatus("Sending…");
 
-    fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+    fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; }); })
       .then(function (r) {
         if (r.res.ok) {
