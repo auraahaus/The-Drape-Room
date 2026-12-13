@@ -250,3 +250,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar-right { display: inline-flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
 .topbar-tel { letter-spacing: .1em; }
 .section-sub { text-transform: none; letter-spacing: 0; font-family: var(--body); font-style: italic; font-weight: 400; font-size: 15px; color: var(--ink-soft); }
+
+/* Wordmark (Amoresa lettering supplied as artwork) */
+.nameplate img { display: block; width: 100%; max-width: 780px; height: auto; margin: 0 auto; }
+.masthead-sm .nameplate img { max-width: 560px; }
+@media (max-width: 760px) { .nameplate img { max-width: 92vw; } }
