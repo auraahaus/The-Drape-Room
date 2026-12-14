@@ -85,15 +85,20 @@ function buildScene(canvas, onInteract, opts) {
       const side = grid(n, 1, (u, v) => { const q = o[Math.round(u * n) % n]; return [q[0], q[1], (v - 0.5) * d]; });
       return merge([cap(d / 2), cap(-d / 2), side]);
     };
-    const pleat = (width, h0, fnY) => {
+    const pleat = (width, h0, fnY, dir) => {
       const seed = Math.random() * 10;
-      return grid(Math.round(width * 70), Math.max(8, Math.round(h0 * 5.3)), (u, v) => {
+      return grid(Math.round(width * 70), Math.max(8, Math.round(h0 * (dir ? 8 : 5.3))), (u, v) => {
         const x = (u - 0.5) * width, vv = 1 - v;
         const wob = Math.sin(x * 1.7 + seed) * 0.6 + Math.sin(x * 0.53 + seed * 2) * 0.9;
         const amp = 0.085 * (1 + 0.35 * vv) * (1 + 0.15 * Math.sin(x * 0.9 + seed));
         let z = amp * Math.sin((x / 0.34) * Math.PI * 2 + wob) + 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv;
         if (vv > 0.96 && h0 > 2) z += (vv - 0.96) * 4;
-        return [x, fnY(v), z];
+        let y = fnY(v);
+        if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
+          const f = Math.pow(1 - y / 0.95, 1.7), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
+          z += dir * f * (0.55 + 0.22 * rip); y -= f * (0.14 + 0.05 * Math.sin(x * 3.7 + seed));
+        }
+        return [x, y, z];
       });
     };
     const meshes = [];
@@ -102,30 +107,34 @@ function buildScene(canvas, onInteract, opts) {
     const fabric = M('#E3D6BE', { rough: 0.85, kind: 1, sheen: 0.75, gloss: 0 });
     const gold = M('#c8a865', { metal: 0.9, rough: 0.3 });
     const gloss = M('#0d0c0e', { rough: 0.22, metal: 0.2 });
-    const led = M('#b98cff', { emissive: lin('#a875ff').map((x) => x * 3) });
-    add(xf(pleat(W, H, (v) => v * H), { t: [0, 0, -HD2] }), fabric);
-    add(xf(pleat(D, H, (v) => v * H), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
-    add(xf(pleat(D, H, (v) => v * H), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
-    add(xf(pleat(OL + W / 2, H, (v) => v * H), { t: [(OL - W / 2) / 2, 0, HD2] }), fabric);
-    add(xf(pleat(W / 2 - OR, H, (v) => v * H), { t: [(OR + W / 2) / 2, 0, HD2] }), fabric);
+    const led = M('#ff3a44', { emissive: lin('#ff2a36').map((x) => x * 3) });
+    add(xf(pleat(W, H, (v) => v * H, -1), { t: [0, 0, -HD2] }), fabric);
+    add(xf(pleat(D, H, (v) => v * H, -1), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
+    add(xf(pleat(D, H, (v) => v * H, -1), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
+    add(xf(pleat(OL + W / 2, H, (v) => v * H, 1), { t: [(OL - W / 2) / 2, 0, HD2] }), fabric);
+    add(xf(pleat(W / 2 - OR, H, (v) => v * H, 1), { t: [(OR + W / 2) / 2, 0, HD2] }), fabric);
     const YT = 3.6;
     [[OL, 1], [OR, -1]].forEach(([edge, dir]) => {
       add(grid(140, 90, (u, v) => {
         const y = v * H; const w = y >= YT ? 0.5 + 1.55 * Math.pow((y - YT) / (H - YT), 0.75) : 0.5 + 0.7 * Math.pow((YT - y) / YT, 1.3);
         let z = 0.07 * Math.sqrt(2.05 / w) * Math.sin(u * 7 * Math.PI * 2) + 0.18 * Math.exp(-Math.pow((y - YT) / 0.9, 2)) * u;
-        if (y < 0.25) z += (0.25 - y) * 1.2 * u;
+        if (y < 0.9) z += Math.pow((0.9 - y) / 0.9, 1.6) * (0.65 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
         return [edge + dir * u * w, y, HD2 + 0.18 + z];
       }), fabric);
-      add(xf(torus(0.34, 0.055, 40, 12), { s: [1, 0.55, 1], rx: Math.PI / 2, t: [edge + dir * 0.28, YT, HD2 + 0.25] }), gold);
-      add(xf(cyl(0.02, 0.02, 0.55, 8), { t: [edge + dir * 0.62, YT - 0.3, HD2 + 0.45] }), gold);
-      add(xf(cyl(0, 0.13, 0.55, 20), { t: [edge + dir * 0.62, YT - 0.8, HD2 + 0.45] }), gold);
-      add(xf(sphere(0.09, 14), { t: [edge + dir * 0.62, YT - 0.52, HD2 + 0.45] }), gold);
+      add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), fabric);
+      add(xf(sphere(0.19, 20), { s: [1, 1.4, 0.85], t: [edge + dir * 0.4, YT - 0.06, HD2 + 0.44] }), fabric);
     });
     add(grid(Math.round(32 * W), 36, (u, v) => {
       const x = (u - 0.5) * (W + 0.4), uu = x / (W / 2 + 0.2), vv = 1 - v, sag = 1 - uu * uu;
       return [x, H - 0.75 + 0.8 - vv * 1.6 * (0.45 + 0.55 * sag), HD2 + 0.35 + 0.28 * Math.sin(Math.PI * vv) * sag + 0.06 * Math.sin(vv * 22 + uu * 3) * sag];
     }), fabric);
     add(xf(pleat(W + 0.4, 0.8, (v) => H - 0.75 + v * 0.8), { t: [0, 0, HD2 + 0.4] }), fabric);
+    const roofAt = meshes.length;
+    add(grid(Math.round(W * 26), 40, (u, v) => {
+      const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
+      return [x, H - 0.05 - 0.55 * sag - 0.035 * Math.abs(Math.sin((x / 0.55) * Math.PI)) * (0.4 + sag), z];
+    }), fabric);
+    meshes[roofAt].roof = true;
     if (bd && bd.float) {
       /* no floor: the shadow quad is added after the rest of the scene */
     } else if (!bd) {
@@ -184,7 +193,7 @@ void main(){ vec3 p=aPos; if(uKind<4.5) p.y+=uLift; vPos=aPos; vNor=aNor; vUv=aU
     const fs = `#version 300 es
 precision highp float;
 in vec3 vPos; in vec3 vNor; in vec2 vUv;
-uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss; uniform sampler2D uTex;
+uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss, uVelv; uniform sampler2D uTex, uDet;
 uniform vec3 uDirD[3]; uniform vec3 uDirC[3];
 uniform vec3 uPP[14]; uniform vec3 uPC[14]; uniform vec4 uPS[14]; uniform float uPR[14]; uniform int uPN;
 out vec4 o;
@@ -193,7 +202,7 @@ float blob(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return exp(-dot(d,d)); }
 void main(){
   vec3 N=normalize(vNor); if(!gl_FrontFacing) N=-N;
   vec3 V=normalize(uCam-vPos);
-  vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0;
+  vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0; float velv=0.5;
   if(uKind>2.5){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
   if(abs(uKind-2.25)<0.05 && N.y>0.5){
     vec2 t=vec2(vPos.x+vPos.z, vPos.x-vPos.z)*0.70711/2.0; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
@@ -206,6 +215,9 @@ void main(){
   if(uKind>0.5&&uKind<1.5){
     float s=h(vec2(floor(vPos.x*55.0+vPos.z*55.0),1.0)); float f=h(floor(vec2(vPos.x*90.0+vPos.z*90.0, vPos.y*30.0)));
     base*=0.93+0.05*s+0.03*f; ao*=mix(0.6,1.0,smoothstep(0.0,1.4,vPos.y));
+    vec2 tc=abs(N.y)>0.75 ? vPos.xz*vec2(0.42,0.11) : vec2((vPos.x+vPos.z)*0.42, vPos.y*0.11);
+    float dv=texture(uDet,tc).r; velv=dv;
+    base*=mix(1.0, 0.72+0.56*dv, uVelv);
   }
   if((uKind>1.5&&uKind<2.5)||uKind>3.5){
     float d=min(${f(W/2)}-abs(vPos.x), ${f(HD2)}-abs(vPos.z)); if(d>0.0) ao*=1.0-0.45*exp(-d*3.0);
@@ -237,7 +249,7 @@ void main(){
   }
   vec3 col=base*(1.0-uMetal)*diff*ao + spec*mix(vec3(1.0),base,uMetal)*ao;
   if(uMetal>0.5) col+=base*hemi*0.9;
-  if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*mix(vec3(1.0),base,0.5)*(diff*0.5+0.15)*ao; }
+  if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*(0.4+1.2*velv*uVelv+0.6*(1.0-uVelv))*mix(vec3(1.0),base,0.5)*(diff*0.5+0.15)*ao; }
   col+=emi;
   col=mix(col,uBg,smoothstep(44.0,95.0,length(uCam-vPos)));
   col*=1.05; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
@@ -247,7 +259,7 @@ void main(){
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
     gl.useProgram(prog);
-    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift', 'uVelv', 'uDet'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     const aPos = gl.getAttribLocation(prog, 'aPos'), aNor = gl.getAttribLocation(prog, 'aNor'), aUv = gl.getAttribLocation(prog, 'aUv');
     meshes.forEach((m) => {
       m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
@@ -260,14 +272,30 @@ void main(){
     });
     gl.bindVertexArray(null);
     const tc = document.createElement('canvas'); tc.width = 512; tc.height = 820; const g2 = tc.getContext('2d');
-    g2.fillStyle = '#07060a'; g2.fillRect(0, 0, 512, 820);
-    for (let k = 0; k < 7; k++) { g2.beginPath(); g2.lineWidth = 10 - k; g2.strokeStyle = 'rgba(' + (150 + k * 10) + ',' + (90 + k * 8) + ',255,' + (0.5 - k * 0.05) + ')'; for (let x = 0; x <= 512; x += 8) { const y = 620 + Math.sin(x / 70 + k * 0.5) * (40 - k * 3) + k * 12; if (x) g2.lineTo(x, y); else g2.moveTo(x, y); } g2.stroke(); }
-    g2.fillStyle = '#e9d9b6'; g2.textAlign = 'center'; g2.font = '28px Georgia, serif'; g2.fillText('✦', 256, 300);
-    g2.font = '44px Georgia, serif'; g2.fillText('T H E   D R A P E', 256, 372); g2.fillText('R O O M', 256, 428);
-    g2.font = '18px Georgia, serif'; g2.fillStyle = '#b9a98c'; g2.fillText('T O U C H   T O   S T A R T', 256, 520);
+    const drawScreen = (img) => {
+      g2.fillStyle = '#F2EEE5'; g2.fillRect(0, 0, 512, 820);
+      g2.fillStyle = '#151413'; g2.fillRect(36, 70, 440, 2); g2.fillRect(36, 236, 440, 1);
+      if (img) { const iw = 420, ih = iw * img.height / img.width; g2.drawImage(img, 46, 150 - ih / 2, iw, ih); }
+      else { g2.textAlign = 'center'; g2.font = 'italic 54px Georgia, serif'; g2.fillText('The Drape Room', 256, 168); }
+      g2.fillStyle = '#5A0D1E'; g2.fillRect(36, 290, 440, 330);
+      for (let k = 0; k < 18; k++) { g2.fillStyle = 'rgba(0,0,0,' + (0.18 + 0.12 * Math.sin(k * 1.7)) + ')'; g2.fillRect(36 + k * 24.4, 290, 10, 330); }
+      g2.fillStyle = '#151413'; g2.textAlign = 'center'; g2.font = '22px Georgia, serif'; g2.fillText('T O U C H   T O   S T A R T', 256, 690);
+      g2.font = 'italic 20px Georgia, serif'; g2.fillStyle = '#6b6258'; g2.fillText('Canada\u2019s first draped photo room', 256, 735);
+    };
+    drawScreen(null);
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const upTex = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); };
+    const scr = new Image(); scr.onload = () => { if (st.dead) return; g2.drawImage(scr, 0, 0, 512, 820); upTex(); }; scr.src = '/assets/img/kiosk-screen.jpg?v=1'; // the real kiosk screen, from the photos
+    const det = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, det);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+    const dimg = new Image(); dimg.onload = () => {
+      if (st.dead) return; gl.bindTexture(gl.TEXTURE_2D, det); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dimg); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    };
+    dimg.src = '/assets/img/velvet-detail.jpg?v=1';
     const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
     gl.uniform3fv(U.uDirD, [...norm([-6, 18, 22]), ...norm([8, 16, -20]), ...norm([-20, 14, -2])]);
     gl.uniform3fv(U.uDirC, [1.6, 1.44, 1.25, 0.9, 0.76, 0.62, 0.7, 0.63, 0.56]);
@@ -278,27 +306,28 @@ void main(){
     [[[-5, HD2 + 0.6], [-5, 7, HD2]], [[OL - 2, HD2 + 0.6], [OL - 2, 7, HD2]], [[0, -HD2 - 0.8], [0, 7, -HD2]], [[-W / 2 - 0.8, 0], [-W / 2, 7, 0]], [[W / 2 + 0.8, 0], [W / 2, 7, 0]]].forEach(([[x, z], t]) => spot([x, 0.3, z], t, 5));
     lights.push({ p: [-1, 8.3, 0], c: [5.5, 4.7, 3.85], s: [0, -1, 0, -2], r: 20 });
     lights.push({ p: [BX + 0.8, HY + 1.2, BZ], c: [4.5, 4.4, 4.2], s: [1, 0, 0, -2], r: 14 });
-    lights.push({ p: [BX + 0.9, HY, BZ], c: [1.5, 1.0, 2.5], s: [1, 0, 0, -2], r: 8 });
-    lights.push({ p: [BX + 0.9, B[1] + 0.35, BZ], c: [0.6, 0.4, 1.0], s: [1, 0, 0, -2], r: 4 });
+    lights.push({ p: [BX + 0.9, HY, BZ], c: [2.6, 0.45, 0.5], s: [1, 0, 0, -2], r: 8 });
+    lights.push({ p: [BX + 0.9, B[1] + 0.35, BZ], c: [1.0, 0.2, 0.25], s: [1, 0, 0, -2], r: 4 });
     gl.uniform3fv(U.uPP, lights.flatMap((l) => l.p)); gl.uniform3fv(U.uPC, lights.flatMap((l) => l.c));
     gl.uniform4fv(U.uPS, lights.flatMap((l) => l.s)); gl.uniform1fv(U.uPR, lights.map((l) => l.r)); gl.uniform1i(U.uPN, lights.length);
     const srgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
-    const bg = lin(bd ? (bd.float ? bd.fog : bd.wall) : '#16171F'); gl.uniform3fv(U.uBg, bd ? bg.map((x) => x * 0.8) : bg); gl.uniform1i(U.uTex, 0);
+    const bg = lin(bd ? (bd.float ? bd.fog : bd.wall) : '#16171F'); gl.uniform3fv(U.uBg, bd ? bg.map((x) => x * 0.8) : bg); gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uDet, 1);
     if (bd && bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.pool)); gl.uniform3fv(U.uBdP, [bd.poolA, 0, 0]); }
     if (bd && !bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.floor)); gl.uniform3fv(U.uBdW, srgb(bd.wall)); gl.uniform3fv(U.uBdT, srgb(bd.top)); gl.uniform3fv(U.uBdP, [bd.glow[0], bd.glow[1], 0]); }
     gl.enable(gl.DEPTH_TEST);
     if (bd && bd.float) { canvas.style.background = bd.css; gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     else if (bd) { const t = srgb(bd.top); gl.clearColor(t[0], t[1], t[2], 1); } else gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
 
-    const st = { theta: 0.12, phi: 1.42, rad: 31, vt: 0, vp: 0, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
+    const EY = 5.0, IN = [XO - 0.9, EY, HD2 - 2.4], YAW0 = Math.atan2((-W / 2 + 0.95 + 0.4) - IN[0], 0 - IN[2]);
+    const st = { theta: 0.12, phi: 1.42, rad: 31, vt: 0, vp: 0, inK: 0, inT: 0, yaw: 0, pitch: -0.04, vy: 0, vpi: 0, velv: 0.85, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
     let drag = null;
     const stopAuto = () => { if (st.auto) { st.auto = false; if (onInteract) onInteract(); } };
     let engaged = false;
     canvas.addEventListener('pointerdown', (e) => { engaged = true; drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); stopAuto(); });
     canvas.addEventListener('pointerleave', () => { engaged = false; });
-    canvas.addEventListener('pointermove', (e) => { if (!drag) return; st.vt -= (e.clientX - drag[0]) * 0.0009; st.vp -= (e.clientY - drag[1]) * 0.0009; drag = [e.clientX, e.clientY]; });
+    canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (st.inT) { st.vy += dx * 0.0016; st.vpi -= dy * 0.0012; } else { st.vt -= dx * 0.0009; st.vp -= dy * 0.0009; } drag = [e.clientX, e.clientY]; });
     const up = () => { drag = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-    canvas.addEventListener('wheel', (e) => { if (!engaged && !e.ctrlKey) return; e.preventDefault(); stopAuto(); st.rad = Math.min(52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { if (st.inT || (!engaged && !e.ctrlKey)) return; e.preventDefault(); stopAuto(); st.rad = Math.min(52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 
     const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; };
     const look = (e, c) => {
@@ -319,12 +348,26 @@ void main(){
       if (bd && bd.float) { const tt = performance.now() / 1000; gl.uniform1f(U.uLift, st.still ? 0 : 0.18 * Math.sin(tt * 0.9)); } else gl.uniform1f(U.uLift, 0);
       st.theta += st.vt; st.phi = Math.min(Math.PI * 0.49, Math.max(0.15, st.phi + st.vp)); st.vt *= 0.88; st.vp *= 0.88;
       if (st.t0) { const k = Math.min(1, (performance.now() - st.t0) / 700); const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; fabric.color = st.from.map((v, i) => v + (st.to[i] - v) * e); if (k === 1) st.t0 = 0; }
-      const tg = [1, 4, 0]; const eye = [tg[0] + st.rad * Math.sin(st.phi) * Math.sin(st.theta), tg[1] + st.rad * Math.cos(st.phi), tg[2] + st.rad * Math.sin(st.phi) * Math.cos(st.theta)];
-      const vp = mul(persp((38 * Math.PI) / 180, canvas.width / Math.max(1, canvas.height), 0.1, 200), look(eye, tg));
+      const tg0 = [1, 4, 0]; const oe = [tg0[0] + st.rad * Math.sin(st.phi) * Math.sin(st.theta), tg0[1] + st.rad * Math.cos(st.phi), tg0[2] + st.rad * Math.sin(st.phi) * Math.cos(st.theta)];
+      // walk-in: orbit -> in front of the door -> through the opening -> standing inside, looking at the booth
+      const now = performance.now(), dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;
+      st.inK += ((st.inT ? 1 : 0) - st.inK) > 0 ? Math.min(dt / 2.4, 1 - st.inK) : -Math.min(dt / 1.8, st.inK);
+      st.yaw += st.vy; st.pitch = Math.min(0.6, Math.max(-0.5, st.pitch + st.vpi)); st.vy *= 0.86; st.vpi *= 0.86;
+      if (st.inT && st.inK >= 1 && st.auto && !st.still) st.yaw += 0.0007 * Math.sin(performance.now() / 4000);
+      const k = st.inK, e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      const P1 = [XO, EY, HD2 + 6.5], P2 = [XO, EY, HD2 + 1.2], P3 = IN, m1 = 1 - e;
+      const eye = e <= 0 ? oe : [0, 1, 2].map((i) => m1 * m1 * m1 * oe[i] + 3 * m1 * m1 * e * P1[i] + 3 * m1 * e * e * P2[i] + e * e * e * P3[i]);
+      const yw = YAW0 + st.yaw, lookIn = [IN[0] + Math.sin(yw) * Math.cos(st.pitch) * 6, IN[1] + Math.sin(st.pitch) * 6, IN[2] + Math.cos(yw) * Math.cos(st.pitch) * 6];
+      const wt = Math.pow(e, 2.2), tg = [0, 1, 2].map((i) => tg0[i] * (1 - wt) + lookIn[i] * wt);
+      const vp = mul(persp(((38 + 26 * e) * Math.PI) / 180, canvas.width / Math.max(1, canvas.height), 0.08, 200), look(eye, tg));
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uCam, eye);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      const showRoof = st.inK > 0.01 || eye[1] < H - 0.3;
+      gl.uniform1f(U.uVelv, st.velv);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, det); gl.activeTexture(gl.TEXTURE0);
       meshes.forEach((m) => {
+        if (m.roof && !showRoof) return;
         gl.uniform3fv(U.uColor, m.m.color); gl.uniform3fv(U.uEmissive, m.m.emissive); gl.uniform1f(U.uRough, m.m.rough); gl.uniform1f(U.uMetal, m.m.metal); gl.uniform1f(U.uKind, m.m.kind); gl.uniform1f(U.uSheen, m.m.sheen || 0); gl.uniform1f(U.uGloss, m.m.gloss || 0);
         gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
       });
@@ -334,7 +377,8 @@ void main(){
     return {
       setFabric: (hex) => { const c = lin(hex); if (c.every((v, i) => Math.abs(v - st.to[i]) < 1e-4)) return; st.from = fabric.color.slice(); st.to = c; st.t0 = performance.now(); },
       setAuto: (on) => { st.auto = on; },
-      setFinish: (name) => { const f = { velvet: [0.85, 0.75, 0], satin: [0.3, 0.15, 0.35], matte: [0.92, 0.05, 0] }[name]; if (f) { fabric.rough = f[0]; fabric.sheen = f[1]; fabric.gloss = f[2]; } },
+      setFinish: (name) => { const f = { velvet: [0.85, 0.75, 0, 0.85], satin: [0.3, 0.15, 0.35, 0.22], matte: [0.92, 0.05, 0, 0.35] }[name]; if (f) { fabric.rough = f[0]; fabric.sheen = f[1]; fabric.gloss = f[2]; st.velv = f[3]; } },
+      setInside: (on) => { st.inT = on ? 1 : 0; if (on) { st.yaw = 0; st.pitch = -0.04; } if (!st.dead) { cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(frame); } },
       destroy: () => { st.dead = true; cancelAnimationFrame(st.raf); },
       wake: () => { if (!st.dead) { cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(frame); } }
     };

@@ -8,14 +8,14 @@
     { id: "creme", name: "Crème", no: "No. 01", hex: "#E9DFCB" },
     { id: "blanc", name: "Blanc", no: "No. 02", hex: "#F8F6F1" },
     { id: "noir",  name: "Noir",  no: "No. 03", hex: "#2A2725" },
-    { id: "rouge", name: "Rouge", no: "No. 04", hex: "#7A0E1C" },
+    { id: "rouge", name: "Rouge", no: "No. 04", hex: "#470817" },
     { id: "taupe", name: "Taupe", no: "No. 05", hex: "#9A8E82" },
     { id: "ciel",  name: "Ciel",  no: "No. 06", hex: "#A9C4DC" }
   ];
   var FINISHES = { velvet: "Velvet", satin: "Satin", matte: "Matte" };
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var state = { picked: "creme", hovered: null, finish: "velvet", tour: !reduceMotion };
+  var state = { picked: "rouge", inside: false, hovered: null, finish: "velvet", tour: !reduceMotion };
   var scene = null;
 
   function $(sel) { return document.querySelector(sel); }
@@ -70,6 +70,12 @@
   });
 
   /* Tour toggle */
+  var insideBtn = $("[data-inside-toggle]");
+  if (insideBtn) insideBtn.addEventListener("click", function () {
+    state.inside = !state.inside; state.tour = false;
+    if (scene) { scene.setAuto(false); scene.setInside && scene.setInside(state.inside); }
+    render();
+  });
   var tourBtn = $("[data-tour-toggle]");
   if (tourBtn) tourBtn.addEventListener("click", function () { state.tour = !state.tour; if (scene) scene.setAuto(state.tour); render(); });
 
@@ -89,6 +95,11 @@
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", String(on));
     });
+    if (insideBtn) {
+      insideBtn.textContent = state.inside ? "Step outside" : "Step inside";
+      insideBtn.classList.toggle("is-on", state.inside);
+      insideBtn.setAttribute("aria-pressed", String(state.inside));
+    }
     if (tourBtn) {
       tourBtn.textContent = state.tour ? "Pause tour" : "Auto tour";
       tourBtn.classList.toggle("is-on", state.tour);
