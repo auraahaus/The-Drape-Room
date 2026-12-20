@@ -255,3 +255,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nameplate img { display: block; width: 100%; max-width: 780px; height: auto; margin: 0 auto; }
 .masthead-sm .nameplate img { max-width: 560px; }
 @media (max-width: 760px) { .nameplate img { max-width: 92vw; } }
+.colophon-logo-link { display: inline-block; }
+.colophon-logo { display: block; width: min(260px, 70vw); height: auto; }
