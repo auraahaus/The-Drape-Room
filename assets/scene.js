@@ -93,13 +93,14 @@ function buildScene(canvas, onInteract, opts) {
       return grid(Math.round(width * 70), Math.max(8, Math.round(h0 * (dir ? 8 : 5.3))), (u, v) => {
         const x = (u - 0.5) * width, vv = 1 - v;
         const wob = Math.sin(x * 1.7 + seed) * 0.6 + Math.sin(x * 0.53 + seed * 2) * 0.9 + (room ? Math.sin(x * 0.27 + seed * 3) * 1.6 : 0);
-        const amp = (room ? 0.15 : 0.085) * (1 + 0.35 * vv) * (1 + (room ? 0.45 : 0.15) * Math.sin(x * 0.9 + seed));
-        const per = room ? 0.62 + 0.18 * Math.sin(x * 0.41 + seed) : 0.34;
-        let z = amp * Math.sin((x / per) * Math.PI * 2 + wob) + (room ? 0.05 * Math.sin((x / 0.23) * Math.PI * 2 + seed) * (0.4 + vv) : 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv);
+        const amp = room ? 0.17 * (1 + 0.25 * vv) * (1 + 0.5 * Math.sin(x * 0.61 + seed * 1.7)) : 0.085 * (1 + 0.35 * vv) * (1 + 0.15 * Math.sin(x * 0.9 + seed));
+        const per = room ? 0.78 + 0.3 * Math.sin(x * 0.37 + seed) + 0.14 * Math.sin(x * 1.13 + seed * 2) : 0.34;
+        let z = amp * Math.sin((x / per) * Math.PI * 2 + wob) + (room ? 0.018 * Math.sin((x / 0.21) * Math.PI * 2 + seed) * (0.4 + vv) : 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv);
         if (vv > 0.96 && h0 > 2) z += (vv - 0.96) * 4;
         let y = fnY(v);
         if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
           const f = Math.pow(1 - y / 0.95, 1.7), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
+          if (room) z = z * (1 - 0.55 * f) + 0.12 * f * Math.sin(x * 1.3 + seed * 2);
           z += dir * f * (0.55 + 0.22 * rip); y -= f * (0.14 + 0.05 * Math.sin(x * 3.7 + seed));
         }
         return [x, y, z];
@@ -125,7 +126,9 @@ function buildScene(canvas, onInteract, opts) {
     [[OL, 1], [OR, -1]].forEach(([edge, dir]) => {
       add(grid(140, 90, (u, v) => {
         const y = v * (room ? HT + 0.05 : H); const w = y >= YT ? 0.5 + (room ? 1.75 : 1.55) * Math.pow((y - YT) / (H - YT), 0.75) : 0.5 + 0.7 * Math.pow((YT - y) / YT, 1.3);
-        let z = 0.07 * Math.sqrt(2.05 / w) * Math.sin(u * 7 * Math.PI * 2) + 0.18 * Math.exp(-Math.pow((y - YT) / 0.9, 2)) * u;
+        let z = room
+          ? 0.11 * Math.sqrt(2.05 / w) * Math.sin(u * 5 * Math.PI * 2 + Math.sin(u * 9 + y * 0.3) * 0.9) + 0.32 * Math.exp(-Math.pow((y - YT) / 0.75, 2)) * Math.sin(u * Math.PI) + 0.12 * Math.exp(-Math.pow((y - YT) / 0.75, 2)) * u
+          : 0.07 * Math.sqrt(2.05 / w) * Math.sin(u * 7 * Math.PI * 2) + 0.18 * Math.exp(-Math.pow((y - YT) / 0.9, 2)) * u;
         if (y < 0.9) z += Math.pow((0.9 - y) / 0.9, 1.6) * (0.65 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
         return [edge + dir * u * w, y, HD2 + 0.18 + z];
       }), fabric);
@@ -396,7 +399,7 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     };
     dimg.src = room ? '/assets/img/velvet-crush.jpg?v=1' : '/assets/img/velvet-detail.jpg?v=1';
-    gl.uniform2fv(U.uDetS, room ? [0.24, 0.2] : [0.42, 0.11]);
+    gl.uniform2fv(U.uDetS, room ? [0.55, 0.32] : [0.42, 0.11]);
     gl.uniform1f(U.uAmb, room ? 0.85 : 0.42);
     gl.uniform2fv(U.uFog, room ? [120, 240] : [44, 95]);
     gl.uniform1f(U.uMirror, 0); gl.uniform1f(U.uFloorA, 0);
