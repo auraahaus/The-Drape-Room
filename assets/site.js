@@ -216,7 +216,12 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!validate()) { setStatus("Please fill in the highlighted fields. Your mobile needs all 10 digits.", "error"); return; }
+    if (!validate()) {
+      var phoneEl = form.querySelector('[type="tel"]');
+      var phoneBad = phoneEl && phoneEl.getAttribute("aria-invalid") === "true";
+      setStatus("Please fill in the highlighted fields." + (phoneBad ? " Your mobile needs all 10 digits." : ""), "error");
+      return;
+    }
 
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = String(v).trim(); });
