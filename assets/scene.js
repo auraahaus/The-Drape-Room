@@ -154,6 +154,11 @@ function buildScene(canvas, onInteract, opts) {
     });
     add(pile(OL + 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 5.1), fabric);
     add(pile(OR - 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 6.3), fabric);
+    // Hanging "Photo Booth" sign on the front-left drapes
+    const SGX = -3.2, SGY = 5.4, SGZ = HD2 + 0.36, SGW = 3.2, SGH = 1.4;
+    add(xf(box(SGW + 0.12, SGH + 0.12, 0.05), { t: [SGX, SGY, SGZ - 0.03] }), gold);                                            // frame
+    add(grid(1, 1, (u, v) => [SGX + (u - 0.5) * SGW, SGY + (v - 0.5) * SGH, SGZ]), M('#ffffff', { kind: 3.2, rough: 0.55 }));    // face
+    [-1, 1].forEach((sd) => add(tube([[SGX + sd * (SGW / 2 - 0.25), SGY + SGH / 2 + 0.04, SGZ - 0.02], [SGX + sd * 0.7, H - 1.15, SGZ - 0.05]], 0.018, [0, 0, 1]), gold));
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
       const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
@@ -267,7 +272,7 @@ void main(){ vec3 p=aPos; if(uKind<4.5) p.y+=uLift; if(uMirror>0.5) p.y=-p.y; vP
     const fs = `#version 300 es
 precision highp float;
 in vec3 vPos; in vec3 vNor; in vec2 vUv;
-uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss, uVelv, uFloorA, uAmb, uMirror; uniform vec2 uFog, uDetS; uniform sampler2D uTex, uDet;
+uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss, uVelv, uFloorA, uAmb, uMirror; uniform vec2 uFog, uDetS; uniform sampler2D uTex, uDet, uSign;
 uniform vec3 uDirD[3]; uniform vec3 uDirC[3];
 uniform vec3 uPP[14]; uniform vec3 uPC[14]; uniform vec4 uPS[14]; uniform float uPR[14]; uniform int uPN;
 out vec4 o;
@@ -277,7 +282,8 @@ void main(){
   vec3 N=normalize(vNor); if(!gl_FrontFacing) N=-N;
   vec3 V=normalize(uCam-vPos);
   vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0; float velv=0.5; float isDark=0.0;
-  if(uKind>2.5){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
+  if(uKind>2.5&&uKind<3.1){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
+  if(uKind>3.1&&uKind<3.3){ base=pow(texture(uSign,vUv).rgb, vec3(2.2)); emi=base*0.22; }
   if(abs(uKind-2.25)<0.05 && N.y>0.5){
     vec2 t=vec2(vPos.x+vPos.z, vPos.x-vPos.z)*0.70711/2.0; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
     bool dark=mod(c.x+c.y,2.0)>0.5; isDark=dark?1.0:0.0;
@@ -363,7 +369,7 @@ void main(){
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
     gl.useProgram(prog);
-    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift', 'uVelv', 'uDet', 'uMirror', 'uFloorA', 'uAmb', 'uFog', 'uDetS'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift', 'uVelv', 'uDet', 'uMirror', 'uFloorA', 'uAmb', 'uFog', 'uDetS', 'uSign'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     const aPos = gl.getAttribLocation(prog, 'aPos'), aNor = gl.getAttribLocation(prog, 'aNor'), aUv = gl.getAttribLocation(prog, 'aUv');
     meshes.forEach((m) => {
       m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
@@ -392,6 +398,24 @@ void main(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const upTex = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); };
     const scr = new Image(); scr.onload = () => { if (st.dead) return; g2.drawImage(scr, 0, 0, 512, 820); upTex(); }; scr.src = '/assets/img/kiosk-screen.jpg?v=1'; // the real kiosk screen, from the photos
+    const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 448; const sg = sc.getContext('2d');
+    const signTex = gl.createTexture();
+    const drawSign = () => {
+      sg.fillStyle = '#141214'; sg.fillRect(0, 0, 1024, 448);
+      sg.strokeStyle = '#c8a865'; sg.lineWidth = 6; sg.strokeRect(22, 22, 980, 404); sg.lineWidth = 2; sg.strokeRect(40, 40, 944, 368);
+      sg.fillStyle = '#ecdcb4'; sg.textAlign = 'center'; sg.textBaseline = 'alphabetic';
+      let fs = 196; const ff = (n) => n + 'px "Parisienne", "Great Vibes", "Brush Script MT", cursive';
+      sg.font = ff(fs); while (sg.measureText('Photo Booth').width > 860 && fs > 90) { fs -= 6; sg.font = ff(fs); }
+      sg.fillText('Photo Booth', 512, 205 + fs * 0.32);
+      sg.fillStyle = '#c8a865'; sg.font = '600 30px "Inter Tight", Arial, sans-serif';
+      const label = 'T H E   D R A P E   R O O M'; sg.fillText(label, 512, 360);
+      gl.bindTexture(gl.TEXTURE_2D, signTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    };
+    drawSign();
+    if (document.fonts && document.fonts.load) document.fonts.load('196px "Parisienne"').then(() => { if (!st.dead) drawSign(); }).catch(() => {});
+    gl.uniform1i(U.uSign, 2);
     const det = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, det);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
     const dimg = new Image(); dimg.onload = () => {
@@ -477,7 +501,8 @@ void main(){
       const showRoof = st.inK > 0.01 || eye[1] < H - 0.3;
       const showCeil = eye[1] < RH - 0.5;   // above the ballroom ceiling: lift it off, dollhouse-style
       gl.uniform1f(U.uVelv, st.velv);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, det); gl.activeTexture(gl.TEXTURE0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, det);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, signTex); gl.activeTexture(gl.TEXTURE0);
       const draw = (m) => {
         gl.uniform3fv(U.uColor, m.m.color); gl.uniform3fv(U.uEmissive, m.m.emissive); gl.uniform1f(U.uRough, m.m.rough); gl.uniform1f(U.uMetal, m.m.metal); gl.uniform1f(U.uKind, m.m.kind); gl.uniform1f(U.uSheen, m.m.sheen || 0); gl.uniform1f(U.uGloss, m.m.gloss || 0);
         gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
