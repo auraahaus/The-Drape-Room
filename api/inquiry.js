@@ -74,8 +74,8 @@ module.exports = async function handler(req, res) {
     message: clean(body.message),
   };
 
-  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10 || !data.guests || !data.hours) {
-    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date, event type, guest count and hours." });
+  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10 || !data.guests || !data.hours || !data.package) {
+    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date, event type, guest count, hours and package." });
   }
 
   // Content checks: links in the name, piles of links, sales pitches.

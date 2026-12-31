@@ -287,12 +287,12 @@
             <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(647) 555-0123" required aria-required="true">
           </div>
           <div class="field">
-            <label for="f-date">Event date</label>
-            <input id="f-date" name="date" type="date" required>
+            <label for="f-date">Event date <span class="required">(required)</span></label>
+            <input id="f-date" name="date" type="date" required aria-required="true">
           </div>
           <div class="field">
-            <label for="f-type">Type of event</label>
-            <select id="f-type" name="eventType" required>
+            <label for="f-type">Type of event <span class="required">(required)</span></label>
+            <select id="f-type" name="eventType" required aria-required="true">
               <option value="">Select…</option>
               <option>Wedding</option>
               <option>Gala or fundraiser</option>
@@ -303,8 +303,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-guests">Guests</label>
-            <select id="f-guests" name="guests" required>
+            <label for="f-guests">Guest count <span class="required">(required)</span></label>
+            <select id="f-guests" name="guests" required aria-required="true">
               <option value="">Select…</option>
               <option value="Under 100">Under 100</option>
               <option value="100-200">100–200</option>
@@ -317,8 +317,8 @@
             <input id="f-venue" name="venue" type="text" placeholder="e.g. Apollo Convention Centre, Grand Ballroom">
           </div>
           <div class="field field-full">
-            <label for="f-hours">Hours</label>
-            <select id="f-hours" name="hours" required aria-describedby="f-hours-hint">
+            <label for="f-hours">Hours <span class="required">(required)</span></label>
+            <select id="f-hours" name="hours" required aria-required="true" aria-describedby="f-hours-hint">
               <option value="">Select…</option>
               <option value="3 hours">3 hours</option>
               <option value="4 hours">4 hours</option>
@@ -328,8 +328,9 @@
             <small id="f-hours-hint" class="hint">Multi-day or several events, like a Sangeet and a Reception? Add each date and time under "Anything else?"</small>
           </div>
           <div class="field field-full">
-            <label for="f-package">Package</label>
-            <select id="f-package" name="package">
+            <label for="f-package">Package <span class="required">(required)</span></label>
+            <select id="f-package" name="package" required aria-required="true">
+              <option value="">Select…</option>
               <option value="Recommend the best fit for my guest count">Recommend the best fit for my guest count</option>
               <option value="The Booth">The Booth · 6 × 8 ft</option>
               <option value="The Salon">The Salon · 8 × 10 ft</option>
