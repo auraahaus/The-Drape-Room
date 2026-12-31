@@ -130,10 +130,15 @@ function buildScene(canvas, onInteract, opts) {
       add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), gold);
       add(xf(sphere(0.19, 20), { s: [1, 1.4, 0.85], t: [edge + dir * 0.4, YT - 0.06, HD2 + 0.44] }), gold);
     });
-    add(grid(Math.round(32 * W), 36, (u, v) => {
-      const x = (u - 0.5) * (W + 0.4), uu = x / (W / 2 + 0.2), vv = 1 - v, sag = 1 - uu * uu;
-      return [x, H - 0.75 + 0.8 - vv * 1.6 * (0.45 + 0.55 * sag), HD2 + 0.35 + 0.28 * Math.sin(Math.PI * vv) * sag + 0.06 * Math.sin(vv * 22 + uu * 3) * sag];
-    }), fabric);
+    // Two swags across the top front, meeting in the middle
+    const SW = (W + 0.4) / 2;
+    [-1, 1].forEach((side) => {
+      const cx = side * SW / 2;
+      add(grid(Math.round(32 * SW), 36, (u, v) => {
+        const x = cx + (u - 0.5) * SW, uu = (x - cx) / (SW / 2), vv = 1 - v, sag = 1 - uu * uu;
+        return [x, H - 0.75 + 0.8 - vv * 1.35 * (0.45 + 0.55 * sag), HD2 + 0.35 + 0.26 * Math.sin(Math.PI * vv) * sag + 0.06 * Math.sin(vv * 22 + uu * 3 + side) * sag];
+      }), fabric);
+    });
     add(xf(pleat(W + 0.4, 0.8, (v) => H - 0.75 + v * 0.8), { t: [0, 0, HD2 + 0.4] }), fabric);
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
