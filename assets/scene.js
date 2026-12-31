@@ -177,7 +177,7 @@ function buildScene(canvas, onInteract, opts) {
       const rose = M('#5c0614', { rough: 0.5 }), leaf = M('#17301b', { rough: 0.6 });
       let rs = 3; const rr = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
       [[-W / 2 - 3.2, HD2 + 1.2], [W / 2 + 3.2, HD2 + 1.2]].forEach(([px, pz]) => {
-        add(merge([xf(cyl(0.62, 0.62, 4.6, 48), { t: [px, 2.3, pz] }), xf(cyl(0.7, 0.7, 0.12, 48), { t: [px, 4.62, pz] }), xf(cyl(0.3, 0.22, 1.1, 24), { t: [px, 5.2, pz] })]), gold);
+        add(merge([xf(cyl(0.62, 0.62, 4.6, 48), { t: [px, 2.3, pz] }), xf(cyl(0.7, 0.7, 0.12, 48), { t: [px, 4.62, pz] }), xf(cyl(0.3, 0.22, 1.1, 24), { t: [px, 5.2, pz] })]), M('#F4F0E9', { rough: 0.3, gloss: 0.08 }));
         const bl = [], lv = [];
         for (let k = 0; k < 150; k++) {
           const a = rr() * Math.PI * 2, r = Math.pow(rr(), 0.55) * 1.3, up = rr();
@@ -189,13 +189,6 @@ function buildScene(canvas, onInteract, opts) {
         }
         add(merge(bl), rose); add(merge(lv), leaf);
       });
-      const CX = -1.5, CY = H + 2.4, CZ = HD2 + 3.4, crystal = M('#fff7ea', { emissive: [0.9, 0.78, 0.6], rough: 0.04, metal: 0.4 });
-      const drops = [];
-      [[2.6, 0, 20], [2.0, 0.85, 16], [1.35, 1.6, 12], [0.7, 2.3, 8]].forEach(([R, y, n]) => {
-        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; for (let j = 0; j < 4; j++) drops.push(xf(sphere(0.11 - j * 0.017, 8), { s: [1, 1.7, 1], t: [CX + Math.cos(a) * R, CY + y - 0.3 - j * 0.32, CZ + Math.sin(a) * R] })); }
-      });
-      add(merge(drops), crystal);
-      add(merge([xf(torus(2.6, 0.06, 64, 8), { rx: Math.PI / 2, t: [CX, CY, CZ] }), xf(torus(1.35, 0.05, 48, 8), { rx: Math.PI / 2, t: [CX, CY + 1.6, CZ] }), xf(cyl(0.05, 0.05, 24 - CY - 2.3, 8), { t: [CX, (24 + CY + 2.3) / 2, CZ] })]), gold);
     }
     const BX = -W / 2 + 0.95, BZ = 0, boothFrom = meshes.length;
     const B = [0, room ? 0 : 0.18, 0], HW = 2.0, HH = 3.6, HD = 0.22, HY = B[1] + 4.55, FZ = B[2] + HD / 2 + 0.04;
