@@ -179,20 +179,6 @@
     status.className = "form-status" + (kind ? " is-" + kind : "");
   }
 
-  // Guest bracket suggests a room, until the visitor picks a room themselves.
-  var guestsSel = form.querySelector('select[name="guests"]');
-  var roomSel = form.querySelector('select[name="roomSize"]');
-  if (guestsSel && roomSel) {
-    var roomChosen = false;
-    roomSel.addEventListener("change", function () { roomChosen = true; });
-    guestsSel.addEventListener("change", function () {
-      var opt = guestsSel.options[guestsSel.selectedIndex];
-      var room = opt && opt.getAttribute("data-room");
-      if (!roomChosen && room && roomSel.querySelector('option[value="' + room + '"]')) roomSel.value = room;
-    });
-    form.addEventListener("reset", function () { roomChosen = false; });
-  }
-
   function validate() {
     var ok = true;
     form.querySelectorAll("[required]").forEach(function (el) {
@@ -216,7 +202,8 @@
       "OK to text: " + (data.smsConsent ? "Yes" : "No"),
       "Event date: " + data.date,
       "Event type: " + data.eventType,
-      "Room: " + data.roomSize,
+      "Package: " + data["package"],
+      "Hours: " + (data.hours || "-"),
       "Venue: " + (data.venue || "-"),
       "Guests: " + (data.guests || "-"),
       "Colours: " + (data.palette || "-"),

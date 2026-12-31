@@ -63,15 +63,16 @@ module.exports = async function handler(req, res) {
     smsConsent: clean(body.smsConsent) ? "Yes" : "No",
     date: clean(body.date),
     eventType: clean(body.eventType),
-    roomSize: clean(body.roomSize),
+    package: clean(body.package) || clean(body.roomSize),
+    hours: clean(body.hours),
     venue: clean(body.venue),
     guests: clean(body.guests),
     palette: clean(body.palette),
     message: clean(body.message),
   };
 
-  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10 || !data.guests) {
-    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date, event type and guest count." });
+  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10 || !data.guests || !data.hours) {
+    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date, event type, guest count and hours." });
   }
 
   // Content checks: links in the name, piles of links, sales pitches.
@@ -97,6 +98,13 @@ module.exports = async function handler(req, res) {
   const senderName = data.name.replace(/["<>\\@,;:]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
   const from = senderName ? `"${senderName} via ${brand}" <${fromAddress}>` : `"${brand}" <${fromAddress}>`;
 
+  // When the client asks for a recommendation, add the room their guest count points to.
+  const SUGGEST = { "Under 100": "The Booth (6 x 8 ft)", "100-200": "The Salon (8 x 10 ft)", "200-350": "The Grand (10 x 10 ft)", "350+": "The Grand (10 x 10 ft)" };
+  const wantsRec = !data.package || /^recommend/i.test(data.package);
+  const packageLine = wantsRec
+    ? `Recommend for me${SUGGEST[data.guests] ? ` (guest count suggests ${SUGGEST[data.guests]})` : ""}`
+    : data.package;
+
   const rows = [
     ["Name", data.name],
     ["Email", data.email],
@@ -104,7 +112,8 @@ module.exports = async function handler(req, res) {
     ["OK to text", data.smsConsent],
     ["Event date", data.date],
     ["Event type", data.eventType],
-    ["Room size", data.roomSize || "-"],
+    ["Package", packageLine],
+    ["Hours", data.hours],
     ["Venue & city", data.venue || "-"],
     ["Guest count", data.guests],
     ["Palette", data.palette || "-"],

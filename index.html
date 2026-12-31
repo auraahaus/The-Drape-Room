@@ -307,22 +307,32 @@
             <input id="f-venue" name="venue" type="text">
           </div>
           <div class="field">
-            <label for="f-size">Room</label>
-            <select id="f-size" name="roomSize">
-              <option value="Not sure yet">Not sure yet</option>
-              <option value="The Booth, 6 x 8 ft">The Booth, 6 × 8 ft</option>
-              <option value="The Salon, 8 x 10 ft">The Salon, 8 × 10 ft</option>
-              <option value="The Grand, 10 x 10 ft">The Grand, 10 × 10 ft</option>
-            </select>
-          </div>
-          <div class="field">
             <label for="f-guests">Guests</label>
             <select id="f-guests" name="guests" required>
               <option value="">Select…</option>
-              <option value="Under 100" data-room="The Booth, 6 x 8 ft">Under 100 · The Booth suits most</option>
-              <option value="100-200" data-room="The Salon, 8 x 10 ft">100–200 · The Salon suits most</option>
-              <option value="200-350" data-room="The Grand, 10 x 10 ft">200–350 · The Grand suits most</option>
-              <option value="350+" data-room="The Grand, 10 x 10 ft">350+ · The Grand suits most</option>
+              <option value="Under 100" data-suggest="The Booth">Under 100 · The Booth suits most</option>
+              <option value="100-200" data-suggest="The Salon">100–200 · The Salon suits most</option>
+              <option value="200-350" data-suggest="The Grand">200–350 · The Grand suits most</option>
+              <option value="350+" data-suggest="The Grand">350+ · The Grand suits most</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-hours">Hours</label>
+            <select id="f-hours" name="hours" required>
+              <option value="">Select…</option>
+              <option value="3 hours">3 hours</option>
+              <option value="4 hours">4 hours</option>
+              <option value="5+ hours">5+ hours</option>
+              <option value="Full day">Full day</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="f-package">Package</label>
+            <select id="f-package" name="package">
+              <option value="Recommend the best fit for my guest count">Recommend the best fit for my guest count</option>
+              <option value="The Booth">The Booth · 6 × 8 ft</option>
+              <option value="The Salon">The Salon · 8 × 10 ft</option>
+              <option value="The Grand">The Grand · 10 × 10 ft</option>
             </select>
           </div>
           <div class="field field-full">
@@ -364,6 +374,6 @@
   </div>
 
   <script src="/assets/scene.js?v=10" defer></script>
-  <script src="/assets/site.js?v=9" defer></script>
+  <script src="/assets/site.js?v=10" defer></script>
 </body>
 </html>
