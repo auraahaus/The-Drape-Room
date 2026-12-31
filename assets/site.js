@@ -204,6 +204,7 @@
       "Event type: " + data.eventType,
       "Package: " + data["package"],
       "Hours: " + (data.hours || "-"),
+      "Budget: " + (data.budget || "-"),
       "Times: " + (data.times || "-"),
       "Venue: " + (data.venue || "-"),
       "Hall/room: " + (data.hall || "-"),
