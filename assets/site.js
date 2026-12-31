@@ -62,10 +62,9 @@
   }
 
   /* Swatch buttons under the tour */
-  var row = $("[data-swatch-row]");
   var swatchButtons = [];
   var leaveTimer = null;
-  if (row) {
+  $all("[data-swatch-row]").forEach(function (row) {
     FABRICS.forEach(function (f) {
       var b = document.createElement("button");
       b.type = "button";
@@ -84,7 +83,79 @@
       row.appendChild(b);
       swatchButtons.push(b);
     });
-  }
+  });
+
+  /* Photo preview: recolour the drapes in the styled photo */
+  var photo = null;
+  (function () {
+    var img = $("[data-photo-img]"), canvas = $("[data-photo-canvas]");
+    if (!img || !canvas || !canvas.getContext) return;
+    var ORIGINAL = "rouge";     // the photo is already shown in Rouge velvet
+    var TM = 0.1843;            // median drape brightness in the photo
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var orig, idx, tArr, aArr, rArr, cache = {}, current = null, wanted = null;
+
+    function load(src) {
+      return new Promise(function (res, rej) { var i = new Image(); i.decoding = "async"; i.onload = function () { res(i); }; i.onerror = rej; i.src = src; });
+    }
+    function px(image) {
+      var c = document.createElement("canvas"); c.width = W; c.height = H;
+      var x = c.getContext("2d"); x.drawImage(image, 0, 0, W, H);
+      return x.getImageData(0, 0, W, H);
+    }
+    function hexRgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; }); }
+
+    function build(hex) {
+      var out = new ImageData(new Uint8ClampedArray(orig.data), W, H);
+      var d = out.data, c = hexRgb(hex);
+      var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      var lift = 0.15 + 0.45 * L;
+      var sheen = [c[0] * 0.5 + 0.5, c[1] * 0.5 + 0.5, c[2] * 0.5 + 0.5];
+      for (var n = 0; n < idx.length; n++) {
+        var p = idx[n], o = p * 4, t = tArr[n], a = aArr[n], ra = rArr[n] * 0.8;
+        var lo = Math.min(t / TM, 1);
+        var lo2 = lift + (1 - lift) * Math.pow(lo, 1.15);
+        var e = 1 + 1.2 * (1 - lo);
+        var hi = Math.pow(Math.max(0, Math.min((t - TM) / (1 - TM), 1)), 0.9);
+        for (var k = 0; k < 3; k++) {
+          var v = Math.pow(c[k], e) * lo2;
+          v = v * (1 - 0.6 * hi) + sheen[k] * 0.6 * hi;
+          var base = d[o + k] / 255;
+          var r = base * (1 - a) + v * a;
+          r = r * (1 - ra) + v * 0.55 * ra;
+          d[o + k] = r * 255;
+        }
+      }
+      return out;
+    }
+
+    function show(f) {
+      wanted = f;
+      if (!orig) return;
+      if (current === f.id) return;
+      current = f.id;
+      if (f.id === ORIGINAL) { canvas.hidden = true; return; }
+      if (!cache[f.id]) cache[f.id] = build(f.hex);
+      ctx.putImageData(cache[f.id], 0, 0);
+      canvas.hidden = false;
+    }
+
+    photo = { set: show };
+
+    Promise.all([img.complete && img.naturalWidth ? Promise.resolve(img) : load(img.currentSrc || img.src), load("/assets/img/drape-room-velvet-mask.png")])
+      .then(function (res) {
+        orig = px(res[0]);
+        var m = px(res[1]).data, list = [], ts = [], as = [], rs = [];
+        for (var p = 0; p < W * H; p++) {
+          var a = m[p * 4], r = m[p * 4 + 1];
+          if (a || r) { list.push(p); ts.push(orig.data[p * 4] / 255); as.push(a / 255); rs.push(r / 255); }
+        }
+        idx = new Uint32Array(list); tArr = new Float32Array(ts); aArr = new Float32Array(as); rArr = new Float32Array(rs);
+        if (wanted) { var w = wanted; wanted = null; show(w); }
+      })
+      .catch(function () { photo = null; });
+  })();
 
   /* Finish buttons */
   $all("[data-finish]").forEach(function (b) {
@@ -130,6 +201,7 @@
     if (canvas) canvas.setAttribute("aria-label", "3D model of a draped room with a corner entrance and a photo booth inside, shown in " + shown.name + " " + FINISHES[state.finish].toLowerCase());
     if (paletteField) paletteField.placeholder = "e.g. " + picked.name + ", " + FINISHES[state.finish];
     if (scene) { scene.setFabric(shown.hex); scene.setFinish(state.finish); scene.wake && scene.wake(); }
+    if (photo) photo.set(shown);
   }
 
   /* 3D scene: start when the canvas is near the viewport */

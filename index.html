@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter+Tight:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=22">
+  <link rel="stylesheet" href="/styles.css?v=23">
 
   <script type="application/ld+json">
   {
@@ -109,10 +109,31 @@
     </div>
 
     <main id="main">
-      <section id="tour" class="tour" aria-labelledby="tour-title">
+      <section id="preview" class="tour photo-preview" aria-labelledby="preview-title">
         <div class="tour-head">
           <div class="tour-intro">
             <p class="kicker">Special feature</p>
+            <h2 id="preview-title" class="display-md">See it in <em>your colours</em></h2>
+            <p class="standfirst">Tap a colour to dress the room. Every drape is matched to your event, in velvet, satin or matte.</p>
+          </div>
+          <p class="meta">Shown in: <span data-shown-name>Rouge</span> · Velvet</p>
+        </div>
+        <figure class="tour-figure">
+          <div class="photo-stage">
+            <img src="/assets/img/drape-room-velvet.jpg" alt="The Drape Room in Rouge velvet: a fully draped room with tied-back entrance in a ballroom with a checkered floor" width="1448" height="1086" fetchpriority="high" data-photo-img>
+            <canvas width="1448" height="1086" aria-hidden="true" data-photo-canvas hidden></canvas>
+          </div>
+          <figcaption class="tour-caption">
+            <span class="caption">Styled visualization. Colours are shown digitally; we match your exact palette in person.</span>
+            <span class="swatch-row" role="group" aria-label="Drape colour" data-swatch-row></span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="tour" class="tour" aria-labelledby="tour-title">
+        <div class="tour-head">
+          <div class="tour-intro">
+            <p class="kicker">Walk around it</p>
             <h2 id="tour-title" class="display-md">Take the <em>tour</em></h2>
             <p class="standfirst">Modelled on our real booth: deep velvet on four sides and overhead, knotted tie-backs at the entrance, and the red-lit photo booth waiting inside. Drag to walk around it, or step inside.</p>
           </div>

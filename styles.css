@@ -110,6 +110,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tour-canvas:active { cursor: grabbing; }
 .tour-canvas[hidden] { display: none; }
 .tour-fallback { font-size: 14px; font-style: italic; }
+.photo-stage { position: relative; line-height: 0; }
+.photo-stage img, .photo-stage canvas { display: block; width: 100%; height: auto; }
+.photo-stage canvas { position: absolute; inset: 0; height: 100%; }
+.photo-preview + .tour { padding-top: 56px; }
 .tour-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .tour-controls, .swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .tab-btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font-size: 11px; letter-spacing: .14em; cursor: pointer; }
