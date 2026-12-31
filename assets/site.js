@@ -221,7 +221,6 @@
       "Budget: " + (data.budget || "-"),
       "Heard about us: " + (data.source || "-") + (data.referrer ? " (" + data.referrer + ")" : ""),
       "Venue: " + (data.venue || "-"),
-      "Hall/room: " + (data.hall || "-"),
       "Guests: " + (data.guests || "-"),
       "Colours: " + (data.palette || "-"),
       "",

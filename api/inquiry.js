@@ -69,7 +69,6 @@ module.exports = async function handler(req, res) {
     source: clean(body.source),
     referrer: clean(body.referrer),
     venue: clean(body.venue),
-    hall: clean(body.hall),
     guests: clean(body.guests),
     palette: clean(body.palette),
     message: clean(body.message),
@@ -80,7 +79,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Content checks: links in the name, piles of links, sales pitches.
-  const allText = [data.name, data.venue, data.hall, data.referrer, data.palette, data.message].join(" \n ");
+  const allText = [data.name, data.venue, data.referrer, data.palette, data.message].join(" \n ");
   if (guard.linkCount(data.name) > 0) return drop("link in name");
   if (guard.linkCount(allText) > 2) return drop("too many links");
   const score = guard.pitchScore(allText);
@@ -120,8 +119,7 @@ module.exports = async function handler(req, res) {
     ["Hours", data.hours],
     ["Budget", data.budget || "-"],
     ["Heard about us", (data.source || "-") + (data.referrer ? ` (${data.referrer})` : "")],
-    ["Venue & city", data.venue || "-"],
-    ["Hall or room", data.hall || "-"],
+    ["Venue / hall", data.venue || "-"],
     ["Guest count", data.guests],
     ["Palette", data.palette || "-"],
     ["Message", data.message || "-"],
