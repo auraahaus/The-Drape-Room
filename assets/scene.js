@@ -350,7 +350,7 @@ void main(){
     env*=0.85+0.15*sin(atan(R.z,R.x)*7.0);
     col=base*env*(uAmb*1.6)+spec*base*1.4;
   }
-  if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*(0.4+1.2*velv*uVelv+0.6*(1.0-uVelv))*mix(vec3(1.0),base,0.5)*(diff*0.5+0.15)*ao; }
+  if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*(0.4+1.2*velv*uVelv+0.6*(1.0-uVelv))*mix(vec3(1.0),base,0.78)*(diff*0.42+0.12)*ao*1.15; }
   col+=emi;
   col=mix(col,uBg,smoothstep(uFog.x,uFog.y,length(uCam-vPos)));
   if(uMirror>0.5) col*=0.8;
