@@ -140,8 +140,9 @@ function buildScene(canvas, onInteract, opts) {
     }), fabric);
     meshes[roofAt].roof = true;
     let floorAt = -1;
+    const RH = 24;   // ballroom ceiling height
     if (room) {
-      const RX = 44, RZ = 42, RH = 24;
+      const RX = 44, RZ = 42;
       floorAt = meshes.length;
       add(grid(1, 1, (u, v) => [(v - 0.5) * 2 * RX, 0, (u - 0.5) * 2 * RZ]), M('#ECE6DC', { rough: 0.15, kind: 2.25 })); // glossy checkered marble
       const wallM = M('#000000', { kind: 6 });
@@ -150,6 +151,7 @@ function buildScene(canvas, onInteract, opts) {
       add(grid(1, 1, (u, v) => [-RX, v * RH, (0.5 - u) * 2 * RZ]), wallM);
       add(grid(1, 1, (u, v) => [RX, v * RH, (u - 0.5) * 2 * RZ]), wallM);
       add(grid(1, 1, (u, v) => [(u - 0.5) * 2 * RX, RH, (v - 0.5) * 2 * RZ]), wallM);
+      meshes[meshes.length - 1].ceil = true;
     } else if (bd && bd.float) {
       /* no floor: the shadow quad is added after the rest of the scene */
     } else if (!bd) {
@@ -435,6 +437,7 @@ void main(){
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uCam, eye);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       const showRoof = st.inK > 0.01 || eye[1] < H - 0.3;
+      const showCeil = eye[1] < RH - 0.5;   // above the ballroom ceiling: lift it off, dollhouse-style
       gl.uniform1f(U.uVelv, st.velv);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, det); gl.activeTexture(gl.TEXTURE0);
       const draw = (m) => {
@@ -444,7 +447,7 @@ void main(){
       if (room && floorAt >= 0) {
         // mirror image under the glossy floor, then the floor blended over it
         gl.uniform1f(U.uMirror, 1);
-        meshes.forEach((m, k) => { if (k === floorAt || (m.roof && !showRoof)) return; draw(m); });
+        meshes.forEach((m, k) => { if (k === floorAt || (m.roof && !showRoof) || (m.ceil && !showCeil)) return; draw(m); });
         gl.uniform1f(U.uMirror, 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.uFloorA, 1);
         draw(meshes[floorAt]);
@@ -453,6 +456,7 @@ void main(){
       meshes.forEach((m, k) => {
         if (k === floorAt) return;
         if (m.roof && !showRoof) return;
+        if (m.ceil && !showCeil) return;
         draw(m);
       });
       st.raf = requestAnimationFrame(frame);
