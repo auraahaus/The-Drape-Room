@@ -220,7 +220,6 @@
       "Hours: " + (data.hours || "-"),
       "Budget: " + (data.budget || "-"),
       "Heard about us: " + (data.source || "-") + (data.referrer ? " (" + data.referrer + ")" : ""),
-      "Times: " + (data.times || "-"),
       "Venue: " + (data.venue || "-"),
       "Hall/room: " + (data.hall || "-"),
       "Guests: " + (data.guests || "-"),

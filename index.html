@@ -303,19 +303,6 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-times">Start / end time</label>
-            <input id="f-times" name="times" type="text" placeholder="e.g. 6 pm – midnight" aria-describedby="f-times-hint">
-            <small id="f-times-hint" class="hint">Multi-day or several events? List each, e.g. Sangeet Fri 7–11 pm, Reception Sat 6 pm–1 am.</small>
-          </div>
-          <div class="field">
-            <label for="f-venue">Venue</label>
-            <input id="f-venue" name="venue" type="text">
-          </div>
-          <div class="field">
-            <label for="f-hall">Hall or room <span class="optional">(if known)</span></label>
-            <input id="f-hall" name="hall" type="text" placeholder="e.g. Grand Ballroom">
-          </div>
-          <div class="field">
             <label for="f-guests">Guests</label>
             <select id="f-guests" name="guests" required>
               <option value="">Select…</option>
@@ -326,14 +313,23 @@
             </select>
           </div>
           <div class="field">
+            <label for="f-venue">Venue</label>
+            <input id="f-venue" name="venue" type="text">
+          </div>
+          <div class="field">
+            <label for="f-hall">Hall or room <span class="optional">(if known)</span></label>
+            <input id="f-hall" name="hall" type="text" placeholder="e.g. Grand Ballroom">
+          </div>
+          <div class="field field-full">
             <label for="f-hours">Hours</label>
-            <select id="f-hours" name="hours" required>
+            <select id="f-hours" name="hours" required aria-describedby="f-hours-hint">
               <option value="">Select…</option>
               <option value="3 hours">3 hours</option>
               <option value="4 hours">4 hours</option>
               <option value="5+ hours">5+ hours</option>
               <option value="Full day">Full day</option>
             </select>
+            <small id="f-hours-hint" class="hint">Multi-day or several events, like a Sangeet and a Reception? Add each date and time under "Anything else?"</small>
           </div>
           <div class="field field-full">
             <label for="f-package">Package</label>
@@ -409,6 +405,6 @@
   </div>
 
   <script src="/assets/scene.js?v=10" defer></script>
-  <script src="/assets/site.js?v=13" defer></script>
+  <script src="/assets/site.js?v=14" defer></script>
 </body>
 </html>
