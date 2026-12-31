@@ -183,7 +183,10 @@
     var ok = true;
     form.querySelectorAll("[required]").forEach(function (el) {
       var field = el.closest(".field");
-      var valid = el.value.trim() !== "" && (el.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+      var v = el.value.trim();
+      var valid = v !== "" &&
+        (el.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) &&
+        (el.type !== "tel" || v.replace(/\D/g, "").length >= 10);
       if (field) field.classList.toggle("has-error", !valid);
       el.setAttribute("aria-invalid", String(!valid));
       if (!valid && ok) { el.focus(); ok = false; }
@@ -195,7 +198,8 @@
     var lines = [
       "Name: " + data.name,
       "Email: " + data.email,
-      "Phone: " + (data.phone || "-"),
+      "Mobile: " + (data.phone || "-"),
+      "OK to text: " + (data.smsConsent ? "Yes" : "No"),
       "Event date: " + data.date,
       "Event type: " + data.eventType,
       "Room: " + data.roomSize,
@@ -212,7 +216,7 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!validate()) { setStatus("Please fill in the highlighted fields.", "error"); return; }
+    if (!validate()) { setStatus("Please fill in the highlighted fields. Your mobile needs all 10 digits.", "error"); return; }
 
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = String(v).trim(); });

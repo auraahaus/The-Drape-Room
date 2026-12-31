@@ -60,6 +60,7 @@ module.exports = async function handler(req, res) {
     name: clean(body.name),
     email: clean(body.email),
     phone: clean(body.phone),
+    smsConsent: clean(body.smsConsent) ? "Yes" : "No",
     date: clean(body.date),
     eventType: clean(body.eventType),
     roomSize: clean(body.roomSize),
@@ -69,8 +70,8 @@ module.exports = async function handler(req, res) {
     message: clean(body.message),
   };
 
-  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    return res.status(400).json({ error: "Please include your name, a valid email, the event date and event type." });
+  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10) {
+    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date and event type." });
   }
 
   // Content checks: links in the name, piles of links, sales pitches.
@@ -99,7 +100,8 @@ module.exports = async function handler(req, res) {
   const rows = [
     ["Name", data.name],
     ["Email", data.email],
-    ["Phone", data.phone || "-"],
+    ["Mobile", data.phone],
+    ["OK to text", data.smsConsent],
     ["Event date", data.date],
     ["Event type", data.eventType],
     ["Room size", data.roomSize || "-"],

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter+Tight:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=15">
+  <link rel="stylesheet" href="/styles.css?v=16">
 
   <script type="application/ld+json">
   {
@@ -283,6 +283,10 @@
             <input id="f-email" name="email" type="email" autocomplete="email" required>
           </div>
           <div class="field">
+            <label for="f-phone">Mobile</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(647) 555-0123" required>
+          </div>
+          <div class="field">
             <label for="f-date">Event date</label>
             <input id="f-date" name="date" type="date" required>
           </div>
@@ -311,22 +315,22 @@
               <option value="The Grand, 10 x 10 ft">The Grand, 10 × 10 ft</option>
             </select>
           </div>
-          <div class="field field-full">
-            <label for="f-palette">Your colours</label>
-            <input id="f-palette" name="palette" type="text" placeholder="e.g. Crème, Velvet" data-palette-field>
-          </div>
-          <div class="field">
-            <label for="f-phone">Phone <span class="optional">(optional)</span></label>
-            <input id="f-phone" name="phone" type="tel" autocomplete="tel">
-          </div>
           <div class="field">
             <label for="f-guests">Guests <span class="optional">(approx.)</span></label>
             <input id="f-guests" name="guests" type="number" min="1" inputmode="numeric">
           </div>
           <div class="field field-full">
+            <label for="f-palette">Your colours</label>
+            <input id="f-palette" name="palette" type="text" placeholder="e.g. Crème, Velvet" data-palette-field>
+          </div>
+          <div class="field field-full">
             <label for="f-message">Anything else?</label>
             <textarea id="f-message" name="message" rows="2"></textarea>
           </div>
+          <label class="consent field-full" for="f-sms">
+            <input id="f-sms" name="smsConsent" type="checkbox" value="Yes">
+            <span>Text me about my enquiry. It's the fastest way to hear back about your date. Msg &amp; data rates may apply; reply STOP to opt out.</span>
+          </label>
           <div class="hp" aria-hidden="true">
             <label for="f-company">Leave this empty</label>
             <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
@@ -354,6 +358,6 @@
   </div>
 
   <script src="/assets/scene.js?v=10" defer></script>
-  <script src="/assets/site.js?v=6" defer></script>
+  <script src="/assets/site.js?v=7" defer></script>
 </body>
 </html>
