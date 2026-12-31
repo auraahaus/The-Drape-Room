@@ -101,7 +101,8 @@ function buildScene(canvas, onInteract, opts) {
         if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
           const f = Math.pow(1 - y / 0.95, 1.7), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
           const ends = Math.pow(Math.min(1, Math.abs(x) / (width / 2)), 5);   // 0 mid-wall, 1 at the ends
-          z += dir * f * (0.14 + 0.5 * ends + 0.22 * rip * (0.35 + 0.65 * ends)); y -= f * (0.1 + 0.05 * Math.sin(x * 3.7 + seed));
+          const lump = Math.pow(Math.max(0, Math.sin(x * 0.75 + seed * 1.3)), 2) * 0.6 + Math.pow(Math.max(0, Math.sin(x * 1.9 + seed * 2.1)), 2) * 0.4; // gentle swells along the hem
+          z += dir * f * (0.3 + 0.18 * lump + 0.42 * ends + 0.16 * rip); y -= f * (0.12 + 0.05 * Math.sin(x * 3.7 + seed));
         }
         return [x, y, z];
       });
@@ -153,16 +154,6 @@ function buildScene(canvas, onInteract, opts) {
     });
     add(pile(OL + 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 5.1), fabric);
     add(pile(OR - 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 6.3), fabric);
-    // Smaller, uneven piles along every wall between the corners (the entrance stays clear)
-    let ps = 17; const pr = () => { ps = (ps * 16807) % 2147483647; return ps / 2147483647; };
-    const along = [];
-    const run = (a, b, place) => { const n = Math.max(1, Math.round((b - a) / 2.4)); for (let k = 0; k < n; k++) { const t = a + (b - a) * (k + 0.5 + (pr() - 0.5) * 0.45) / n; along.push(place(t)); } };
-    run(-W / 2 + 1.7, W / 2 - 1.7, (t) => [t, -HD2 - 0.22]);          // back
-    run(-HD2 + 1.7, HD2 - 1.7, (t) => [-W / 2 - 0.22, t]);            // left side
-    run(-HD2 + 1.7, HD2 - 1.7, (t) => [W / 2 + 0.22, t]);             // right side
-    run(-W / 2 + 1.7, OL - 1.1, (t) => [t, HD2 + 0.22]);              // front, left of the entrance
-    if (W / 2 - 1.7 - (OR + 1.1) > 0.6) run(OR + 1.1, W / 2 - 1.7, (t) => [t, HD2 + 0.22]); // front, right of the entrance
-    along.forEach(([x, z], k) => add(pile(x, z, 0.6 + pr() * 0.25, 0.15 + pr() * 0.08, 0, 0, 9 + k * 2.3), fabric));
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
       const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
