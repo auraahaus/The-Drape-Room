@@ -70,8 +70,8 @@ module.exports = async function handler(req, res) {
     message: clean(body.message),
   };
 
-  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10) {
-    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date and event type." });
+  if (!data.name || !data.date || !data.eventType || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.replace(/\D/g, "").length < 10 || !data.guests) {
+    return res.status(400).json({ error: "Please include your name, a valid email, a 10-digit mobile number, the event date, event type and guest count." });
   }
 
   // Content checks: links in the name, piles of links, sales pitches.
@@ -106,7 +106,7 @@ module.exports = async function handler(req, res) {
     ["Event type", data.eventType],
     ["Room size", data.roomSize || "-"],
     ["Venue & city", data.venue || "-"],
-    ["Guest count", data.guests || "-"],
+    ["Guest count", data.guests],
     ["Palette", data.palette || "-"],
     ["Message", data.message || "-"],
   ];

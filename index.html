@@ -316,8 +316,14 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-guests">Guests <span class="optional">(approx.)</span></label>
-            <input id="f-guests" name="guests" type="number" min="1" inputmode="numeric">
+            <label for="f-guests">Guests</label>
+            <select id="f-guests" name="guests" required>
+              <option value="">Select…</option>
+              <option value="Under 100">Under 100</option>
+              <option value="100-200">100–200</option>
+              <option value="200-350">200–350</option>
+              <option value="350+">350+</option>
+            </select>
           </div>
           <div class="field field-full">
             <label for="f-palette">Your colours</label>
