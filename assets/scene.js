@@ -100,7 +100,8 @@ function buildScene(canvas, onInteract, opts) {
         let y = fnY(v);
         if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
           const f = Math.pow(1 - y / 0.95, 1.7), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
-          z += dir * f * (0.55 + 0.22 * rip); y -= f * (0.14 + 0.05 * Math.sin(x * 3.7 + seed));
+          const ends = Math.pow(Math.min(1, Math.abs(x) / (width / 2)), 5);   // 0 mid-wall, 1 at the ends
+          z += dir * f * (0.14 + 0.5 * ends + 0.22 * rip * (0.35 + 0.65 * ends)); y -= f * (0.1 + 0.05 * Math.sin(x * 3.7 + seed));
         }
         return [x, y, z];
       });
@@ -140,6 +141,18 @@ function buildScene(canvas, onInteract, opts) {
       }), fabric);
     });
     add(xf(pleat(W + 0.4, 0.8, (v) => H - 0.75 + v * 0.8), { t: [0, 0, HD2 + 0.4] }), fabric);
+    // Velvet piled softly on the floor at each corner and at the foot of the entrance curtains
+    const pile = (cx, cz, R, Hp, ox, oz, sd) => grid(64, 22, (u, v) => {
+      const a = u * Math.PI * 2, r = v * R * (1 + 0.18 * Math.sin(a * 3 + sd) + 0.08 * Math.sin(a * 7 + sd * 2));
+      const t = r / R, wr = Math.sin(a * 11 + t * 5 + sd) * 0.5 + Math.sin(a * 5 - t * 7 + sd * 3) * 0.5;
+      const y = Math.max(0.005, Hp * Math.pow(Math.max(0, 1 - t * t), 1.4) * (1 + 0.28 * wr) + 0.03 * wr * (1 - t));
+      return [cx + ox + Math.cos(a) * r, y, cz + oz + Math.sin(a) * r];
+    });
+    [[-W / 2, -HD2, -1, -1], [W / 2, -HD2, 1, -1], [-W / 2, HD2, -1, 1], [W / 2, HD2, 1, 1]].forEach(([cx, cz, sx, sz], k) => {
+      add(pile(cx, cz, 1.25, 0.42, sx * 0.35, sz * 0.35, k * 1.7), fabric);
+    });
+    add(pile(OL + 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 5.1), fabric);
+    add(pile(OR - 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 6.3), fabric);
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
       const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
