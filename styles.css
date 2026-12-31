@@ -110,6 +110,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tour-canvas:active { cursor: grabbing; }
 .tour-canvas[hidden] { display: none; }
 .tour-fallback { font-size: 14px; font-style: italic; }
+/* Whole photo plus its caption fits on screen */
+.photo-figure { width: min(100%, 860px, calc((100vh - 150px) * 1.3333)); margin-inline: auto; }
+@supports (height: 100svh) { .photo-figure { width: min(100%, 860px, calc((100svh - 150px) * 1.3333)); } }
 .photo-stage { position: relative; line-height: 0; }
 .photo-stage img, .photo-stage canvas { display: block; width: 100%; height: auto; }
 .photo-stage canvas { position: absolute; inset: 0; height: 100%; }
