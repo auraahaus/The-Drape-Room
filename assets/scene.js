@@ -186,13 +186,13 @@ function buildScene(canvas, onInteract, opts) {
         }
         add(merge(bl), rose); add(merge(lv), leaf);
       });
-      const CX = -1.5, CY = H + 3.9, CZ = HD2 + 2.6, crystal = M('#fff7ea', { emissive: [0.9, 0.78, 0.6], rough: 0.04, metal: 0.4 });
+      const CX = -1.5, CY = H + 2.4, CZ = HD2 + 3.4, crystal = M('#fff7ea', { emissive: [0.9, 0.78, 0.6], rough: 0.04, metal: 0.4 });
       const drops = [];
-      [[2.1, 0, 16], [1.6, 0.75, 13], [1.05, 1.45, 10], [0.5, 2.1, 7]].forEach(([R, y, n]) => {
-        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; for (let j = 0; j < 3; j++) drops.push(xf(sphere(0.09 - j * 0.015, 8), { s: [1, 1.6, 1], t: [CX + Math.cos(a) * R, CY + y - 0.3 - j * 0.28, CZ + Math.sin(a) * R] })); }
+      [[2.6, 0, 20], [2.0, 0.85, 16], [1.35, 1.6, 12], [0.7, 2.3, 8]].forEach(([R, y, n]) => {
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; for (let j = 0; j < 4; j++) drops.push(xf(sphere(0.11 - j * 0.017, 8), { s: [1, 1.7, 1], t: [CX + Math.cos(a) * R, CY + y - 0.3 - j * 0.32, CZ + Math.sin(a) * R] })); }
       });
       add(merge(drops), crystal);
-      add(merge([xf(torus(2.1, 0.05, 64, 8), { rx: Math.PI / 2, t: [CX, CY, CZ] }), xf(torus(1.05, 0.045, 48, 8), { rx: Math.PI / 2, t: [CX, CY + 1.45, CZ] }), xf(cyl(0.05, 0.05, 24 - CY - 2.1, 8), { t: [CX, (24 + CY + 2.1) / 2, CZ] })]), gold);
+      add(merge([xf(torus(2.6, 0.06, 64, 8), { rx: Math.PI / 2, t: [CX, CY, CZ] }), xf(torus(1.35, 0.05, 48, 8), { rx: Math.PI / 2, t: [CX, CY + 1.6, CZ] }), xf(cyl(0.05, 0.05, 24 - CY - 2.3, 8), { t: [CX, (24 + CY + 2.3) / 2, CZ] })]), gold);
     }
     const BX = -W / 2 + 0.95, BZ = 0, boothFrom = meshes.length;
     const B = [0, room ? 0 : 0.18, 0], HW = 2.0, HH = 3.6, HD = 0.22, HY = B[1] + 4.55, FZ = B[2] + HD / 2 + 0.04;
@@ -267,7 +267,7 @@ void main(){
   if(uKind>5.5){
     // panelled ballroom walls: cream paint, raised mouldings, warm uplights
     vec3 c=uBdW; float y=vPos.y;
-    if(abs(N.y)>0.5){ c*=0.9; float r=length(vPos.xz-vec2(-1.5,${f(HD2 + 2.6)})); c*=1.0+0.35*exp(-r*r/60.0); }
+    if(abs(N.y)>0.5){ c*=0.9; float r=length(vPos.xz-vec2(-1.5,${f(HD2 + 3.4)})); c*=1.0+0.35*exp(-r*r/60.0); }
     else {
       float u=abs(N.x)>0.5 ? vPos.z : vPos.x;
       float pw=7.0; float cu=fract(u/pw); float px=abs(cu-0.5)*pw;      // distance from panel centre
@@ -276,12 +276,13 @@ void main(){
       float edgeU=min(hw-px, min(y-4.4, 17.5-y)), edgeL=min(hw-px, min(y-0.9, 3.4-y));
       float e=upper>0.5? edgeU : (lower>0.5? edgeL : 9.0);
       float line=smoothstep(0.22,0.12,abs(e-0.0))+0.7*smoothstep(0.16,0.06,abs(e-0.28));
-      c*=1.0-0.10*line;
+      c*=1.0-0.22*line;
       c*=1.0-0.12*smoothstep(0.15,0.0,abs(y-3.9))+0.05*smoothstep(0.06,0.0,abs(y-4.05)); // dado rail
       c*=1.0-0.18*smoothstep(0.5,0.0,y);                                                  // skirting
       c*=1.0-0.06*smoothstep(19.0,24.0,y);
       float g=exp(-px*px/2.6)*exp(-max(y-0.3,0.0)/5.5);                                 // uplight between panels
-      c+=vec3(1.0,0.72,0.42)*0.55*g*step(0.5,1.0-abs(cu-0.5)*2.0+0.5);
+      c+=vec3(1.0,0.7,0.38)*1.1*g;
+      c*=0.92;
     }
     vec3 col=c*1.02; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
     o=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2))*mix(0.985,1.0,h(floor(gl_FragCoord.xy))), 1.0); return;
@@ -314,7 +315,7 @@ void main(){
   col=mix(col,uBg,smoothstep(uFog.x,uFog.y,length(uCam-vPos)));
   if(uMirror>0.5) col*=0.8;
   col*=1.05; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
-  float alpha=1.0; if(uFloorA>0.5) alpha=mix(0.9,0.72,isDark);
+  float alpha=1.0; if(uFloorA>0.5) alpha=mix(0.84,0.58,isDark);
   o=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2)),alpha);
 }`;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
@@ -359,7 +360,7 @@ void main(){
     };
     dimg.src = room ? '/assets/img/velvet-crush.jpg?v=1' : '/assets/img/velvet-detail.jpg?v=1';
     gl.uniform2fv(U.uDetS, room ? [0.24, 0.2] : [0.42, 0.11]);
-    gl.uniform1f(U.uAmb, room ? 0.7 : 0.42);
+    gl.uniform1f(U.uAmb, room ? 0.85 : 0.42);
     gl.uniform2fv(U.uFog, room ? [120, 240] : [44, 95]);
     gl.uniform1f(U.uMirror, 0); gl.uniform1f(U.uFloorA, 0);
     const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
@@ -374,7 +375,7 @@ void main(){
     lights.push({ p: [BX + 0.8, HY + 1.2, BZ], c: [4.5, 4.4, 4.2], s: [1, 0, 0, -2], r: 14 });
     lights.push({ p: [BX + 0.9, HY, BZ], c: [2.6, 0.45, 0.5], s: [1, 0, 0, -2], r: 8 });
     lights.push({ p: [BX + 0.9, B[1] + 0.35, BZ], c: [1.0, 0.2, 0.25], s: [1, 0, 0, -2], r: 4 });
-    if (room) lights.push({ p: [-1.5, H + 2.6, HD2 + 2.6], c: [9.0, 7.6, 5.6], s: [0, -1, 0, -2], r: 26 });
+    if (room) lights.push({ p: [-1.5, H + 1.2, HD2 + 3.4], c: [9.0, 7.6, 5.6], s: [0, -1, 0, -2], r: 26 });
     gl.uniform3fv(U.uPP, lights.flatMap((l) => l.p)); gl.uniform3fv(U.uPC, lights.flatMap((l) => l.c));
     gl.uniform4fv(U.uPS, lights.flatMap((l) => l.s)); gl.uniform1fv(U.uPR, lights.map((l) => l.r)); gl.uniform1i(U.uPN, lights.length);
     const srgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
@@ -388,7 +389,7 @@ void main(){
     else if (bd) { const t = srgb(bd.top); gl.clearColor(t[0], t[1], t[2], 1); } else gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
 
     const EY = 5.0, IN = [XO - 0.9, EY, HD2 - 2.4], YAW0 = Math.atan2((-W / 2 + 0.95 + 0.4) - IN[0], 0 - IN[2]);
-    const st = { theta: 0.12, phi: 1.42, rad: 31, vt: 0, vp: 0, inK: 0, inT: 0, yaw: 0, pitch: -0.04, vy: 0, vpi: 0, velv: 0.85, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
+    const st = { theta: 0.12, phi: room ? 1.46 : 1.42, rad: room ? 22 : 31, vt: 0, vp: 0, inK: 0, inT: 0, yaw: 0, pitch: -0.04, vy: 0, vpi: 0, velv: 0.85, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
     let drag = null;
     const stopAuto = () => { if (st.auto) { st.auto = false; if (onInteract) onInteract(); } };
     let engaged = false;
@@ -396,7 +397,7 @@ void main(){
     canvas.addEventListener('pointerleave', () => { engaged = false; });
     canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (st.inT) { st.vy += dx * 0.0016; st.vpi -= dy * 0.0012; } else { st.vt -= dx * 0.0009; st.vp -= dy * 0.0009; } drag = [e.clientX, e.clientY]; });
     const up = () => { drag = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-    canvas.addEventListener('wheel', (e) => { if (st.inT || (!engaged && !e.ctrlKey)) return; e.preventDefault(); stopAuto(); st.rad = Math.min(room ? 38 : 52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { if (st.inT || (!engaged && !e.ctrlKey)) return; e.preventDefault(); stopAuto(); st.rad = Math.min(room ? 32 : 52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 
     const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; };
     const look = (e, c) => {
