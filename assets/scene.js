@@ -121,8 +121,8 @@ function buildScene(canvas, onInteract, opts) {
         if (y < 0.9) z += Math.pow((0.9 - y) / 0.9, 1.6) * (0.65 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
         return [edge + dir * u * w, y, HD2 + 0.18 + z];
       }), fabric);
-      add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), fabric);
-      add(xf(sphere(0.19, 20), { s: [1, 1.4, 0.85], t: [edge + dir * 0.4, YT - 0.06, HD2 + 0.44] }), fabric);
+      add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), gold);
+      add(xf(sphere(0.19, 20), { s: [1, 1.4, 0.85], t: [edge + dir * 0.4, YT - 0.06, HD2 + 0.44] }), gold);
     });
     add(grid(Math.round(32 * W), 36, (u, v) => {
       const x = (u - 0.5) * (W + 0.4), uu = x / (W / 2 + 0.2), vv = 1 - v, sag = 1 - uu * uu;
