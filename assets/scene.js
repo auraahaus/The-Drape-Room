@@ -112,11 +112,13 @@ function buildScene(canvas, onInteract, opts) {
     const gold = M('#c8a865', { metal: 0.9, rough: 0.3 });
     const gloss = M('#0d0c0e', { rough: 0.22, metal: 0.2 });
     const led = M('#ff3a44', { emissive: lin('#ff2a36').map((x) => x * 3) });
-    add(xf(pleat(W, H, (v) => v * H, -1), { t: [0, 0, -HD2] }), fabric);
-    add(xf(pleat(D, H, (v) => v * H, -1), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
-    add(xf(pleat(D, H, (v) => v * H, -1), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
-    add(xf(pleat(OL + W / 2, H, (v) => v * H, 1), { t: [(OL - W / 2) / 2, 0, HD2] }), fabric);
-    add(xf(pleat(W / 2 - OR, H, (v) => v * H, 1), { t: [(OR + W / 2) / 2, 0, HD2] }), fabric);
+    // Each wall runs a little past the corners (CE) so neighbouring drapes overlap and no corner shows a gap
+    const CE = 0.55;
+    add(xf(pleat(W + 2 * CE, H, (v) => v * H, -1), { t: [0, 0, -HD2] }), fabric);
+    add(xf(pleat(D + 2 * CE, H, (v) => v * H, -1), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
+    add(xf(pleat(D + 2 * CE, H, (v) => v * H, -1), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
+    add(xf(pleat(OL + W / 2 + CE, H, (v) => v * H, 1), { t: [(OL - W / 2 - CE) / 2, 0, HD2] }), fabric);
+    add(xf(pleat(W / 2 - OR + CE, H, (v) => v * H, 1), { t: [(OR + W / 2 + CE) / 2, 0, HD2] }), fabric);
     const YT = 3.6;
     [[OL, 1], [OR, -1]].forEach(([edge, dir]) => {
       add(grid(140, 90, (u, v) => {
