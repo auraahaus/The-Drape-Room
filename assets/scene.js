@@ -154,11 +154,13 @@ function buildScene(canvas, onInteract, opts) {
     });
     add(pile(OL + 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 5.1), fabric);
     add(pile(OR - 0.55, HD2 + 0.55, 0.85, 0.3, 0, 0, 6.3), fabric);
-    // Hanging "Photo Booth" sign on the front-left drapes
-    const SGX = -3.2, SGY = 5.4, SGZ = HD2 + 0.36, SGW = 3.2, SGH = 1.4;
+    // "Photo Booth" sign hanging from the top-left corner of the front
+    const SGW = 3.0, SGH = 1.3, SGX = -W / 2 + SGW / 2 + 0.55, SGY = H - 2.35, SGZ = HD2 + 0.36;
     add(xf(box(SGW + 0.12, SGH + 0.12, 0.05), { t: [SGX, SGY, SGZ - 0.03] }), gold);                                            // frame
     add(grid(1, 1, (u, v) => [SGX + (u - 0.5) * SGW, SGY + (v - 0.5) * SGH, SGZ]), M('#ffffff', { kind: 3.2, rough: 0.55 }));    // face
-    [-1, 1].forEach((sd) => add(tube([[SGX + sd * (SGW / 2 - 0.25), SGY + SGH / 2 + 0.04, SGZ - 0.02], [SGX + sd * 0.7, H - 1.15, SGZ - 0.05]], 0.018, [0, 0, 1]), gold));
+    const hook = [SGX, H - 0.95, SGZ - 0.06];
+    [-1, 1].forEach((sd) => add(tube([[SGX + sd * (SGW / 2 - 0.2), SGY + SGH / 2 + 0.04, SGZ - 0.02], hook], 0.018, [0, 0, 1]), gold));
+    add(xf(torus(0.07, 0.018, 16, 8), { t: hook }), gold);
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
       const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
