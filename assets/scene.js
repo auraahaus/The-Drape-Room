@@ -212,19 +212,31 @@ function buildScene(canvas, onInteract, opts) {
     add(xf(extrude(2.1, 1.5, 0.35, 0.14), { rx: -Math.PI / 2, t: [0, B[1] + 0.13, B[2]] }), gloss);
     add(xf(extrude(2.16, 1.56, 0.37, 0.025), { rx: -Math.PI / 2, t: [0, B[1] + 0.045, B[2]] }), led);
     for (let k = boothFrom; k < meshes.length; k++) xf(meshes[k].g, { ry: Math.PI / 2, t: [BX, 0, BZ] });
-    // Small printer table beside the photo booth, with the photo printer on top
-    const TX = BX, TZ = 2.35, TH = 2.6, TW = 1.3, TD = 1.1;
+    // Photo printer beside the booth: a rounded black cabinet with a silver print slot, on a splayed stand,
+    // with a small pleated lamp and a sign on top (from the real setup photo)
+    const TX = BX + 0.1, TZ = 2.45, CB = 2.05, CW = 1.55, CH = 1.25, CD = 1.35;   // cabinet bottom, width (z), height, depth (x)
+    const blackSatin = M('#121114', { rough: 0.38, metal: 0.15 });
+    // stand: small top plate and four splayed legs
     add(merge([
-      xf(box(TD, 0.08, TW), { t: [TX, TH, TZ] }),
-      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sz]) => xf(cyl(0.035, 0.035, TH - 0.04, 12), { t: [TX + sx * (TD / 2 - 0.08), (TH - 0.04) / 2, TZ + sz * (TW / 2 - 0.08)] })),
-      xf(box(TD - 0.2, 0.03, TW - 0.2), { t: [TX, 0.5, TZ] })
-    ]), gloss);
-    const PY = TH + 0.04;
-    add(xf(box(0.95, 0.62, 0.9), { t: [TX - 0.02, PY + 0.31, TZ] }), M('#26262a', { rough: 0.45 }));            // printer body
-    add(xf(box(0.02, 0.4, 0.78), { t: [TX + 0.465, PY + 0.33, TZ] }), M('#3b3b42', { rough: 0.3 }));            // front panel
-    add(xf(box(0.04, 0.03, 0.62), { t: [TX + 0.48, PY + 0.17, TZ] }), M('#0b0b0d', { rough: 0.5 }));            // print slot
-    add(xf(box(0.36, 0.008, 0.52), { rx: 0.06, t: [TX + 0.64, PY + 0.155, TZ] }), M('#f6f3ec', { rough: 0.6 })); // a print coming out
-    add(xf(sphere(0.022, 8), { t: [TX + 0.48, PY + 0.5, TZ + 0.3] }), M('#7CFC9A', { emissive: [0.4, 1.6, 0.6] }));
+      xf(box(0.7, 0.06, 0.7), { t: [TX, CB - 0.03, TZ] }),
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sz]) => tube([[TX + sx * 0.22, CB - 0.05, TZ + sz * 0.22], [TX + sx * 0.6, 0.02, TZ + sz * 0.62]], 0.04, [0, 0, 1]))
+    ]), blackSatin);
+    // cabinet with rounded edges, front facing the guests
+    add(xf(extrude(CW, CH, 0.2, CD), { ry: Math.PI / 2, t: [TX, CB + CH / 2, TZ] }), blackSatin);
+    const FX = TX + CD / 2;
+    add(xf(extrude(0.95, 0.16, 0.07, 0.04), { ry: Math.PI / 2, t: [FX + 0.015, CB + CH * 0.42, TZ] }), M('#c9c9cc', { metal: 0.9, rough: 0.25 })); // silver slot bezel
+    add(xf(box(0.03, 0.035, 0.78), { t: [FX + 0.04, CB + CH * 0.42, TZ] }), M('#050506', { rough: 0.6 }));                                      // slot
+    add(merge([xf(box(0.05, 0.5, 0.42), { t: [FX + 0.06, CB + CH * 0.18, TZ] }), xf(box(0.34, 0.04, 0.42), { t: [FX + 0.2, CB + 0.02, TZ] })]), blackSatin); // print tray
+    // lamp: gold stem, glowing pleated shade
+    const LX = TX - 0.15, LZ = TZ - 0.28, LT = CB + CH;
+    add(merge([xf(cyl(0.16, 0.18, 0.04, 24), { t: [LX, LT + 0.02, LZ] }), xf(cyl(0.022, 0.022, 0.95, 10), { t: [LX, LT + 0.5, LZ] })]), gold);
+    const shade = grid(48, 6, (u, v) => { const a = u * Math.PI * 2, r = (0.36 - 0.13 * v) * (1 + 0.035 * Math.cos(a * 24)); return [LX + Math.cos(a) * r, LT + 0.82 + v * 0.48, LZ + Math.sin(a) * r]; });
+    add(shade, M('#fbf3e2', { emissive: [1.6, 1.3, 0.85], rough: 0.8 }));
+    // sign: walnut base, black card, gold frame
+    const SX = TX + 0.28, SZ = TZ + 0.22;
+    add(xf(box(0.22, 0.06, 0.5), { t: [SX, LT + 0.03, SZ] }), M('#5a3a24', { rough: 0.5 }));
+    add(xf(box(0.03, 0.26, 0.42), { t: [SX, LT + 0.2, SZ] }), M('#0b0b0c', { rough: 0.4 }));
+    add(xf(box(0.02, 0.3, 0.46), { t: [SX - 0.012, LT + 0.2, SZ] }), gold);
 
     if (bd && bd.float) add(grid(1, 1, (u, v) => [0.5 + (u - 0.5) * 34, -3.4, 3 + (v - 0.5) * 32]), M('#000000', { kind: 5 }));
     const vs = `#version 300 es
@@ -263,7 +275,7 @@ void main(){
   if((uKind>1.5&&uKind<2.5)||uKind>3.5){
     float d=min(${f(W/2)}-abs(vPos.x), ${f(HD2)}-abs(vPos.z)); if(d>0.0) ao*=1.0-0.45*exp(-d*3.0);
     ao*=1.0-0.6*blob(vPos.xz, vec2(${f(BX)},${f(BZ)}), vec2(0.9,1.25));
-    ao*=1.0-0.45*blob(vPos.xz, vec2(${f(BX)},2.35), vec2(0.7,0.8));
+    ao*=1.0-0.4*blob(vPos.xz, vec2(${f(BX + 0.1)},2.45), vec2(0.8,0.85));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S1)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S1)}), vec2(0.35));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S2)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S2)}), vec2(0.35));
   }
