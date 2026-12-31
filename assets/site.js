@@ -179,6 +179,20 @@
     status.className = "form-status" + (kind ? " is-" + kind : "");
   }
 
+  // Ask who referred them when they pick a referral source.
+  var sourceSel = form.querySelector("[data-source]");
+  var refField = form.querySelector("[data-referrer-field]");
+  if (sourceSel && refField) {
+    var syncReferrer = function () {
+      var opt = sourceSel.options[sourceSel.selectedIndex];
+      var show = !!(opt && opt.hasAttribute("data-ask-who"));
+      refField.hidden = !show;
+      if (!show) refField.querySelector("input").value = "";
+    };
+    sourceSel.addEventListener("change", syncReferrer);
+    form.addEventListener("reset", function () { setTimeout(syncReferrer, 0); });
+  }
+
   function validate() {
     var ok = true;
     form.querySelectorAll("[required]").forEach(function (el) {
@@ -205,6 +219,7 @@
       "Package: " + data["package"],
       "Hours: " + (data.hours || "-"),
       "Budget: " + (data.budget || "-"),
+      "Heard about us: " + (data.source || "-") + (data.referrer ? " (" + data.referrer + ")" : ""),
       "Times: " + (data.times || "-"),
       "Venue: " + (data.venue || "-"),
       "Hall/room: " + (data.hall || "-"),

@@ -193,6 +193,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .coupon-copy .direct { font-size: 14px; color: var(--ink-soft); }
 .coupon-form { flex: 1.4 1 440px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field[hidden] { display: none; }
 .field-full { grid-column: 1 / -1; }
 .field label { font-size: 11px; letter-spacing: .14em; }
 .field .optional { text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
