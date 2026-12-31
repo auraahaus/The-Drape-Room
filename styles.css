@@ -60,7 +60,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Top bar */
 .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 0; font-size: 11px; letter-spacing: .14em; }
-.topnav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.topnav { display: flex; align-items: center; }
+.menu { position: relative; }
+.menu-btn { background: none; border: 0; padding: 4px 0; margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.menu-btn:hover { text-decoration: underline; }
+.menu-caret { font-size: 9px; transition: transform .2s; }
+.menu-btn[aria-expanded="true"] .menu-caret { transform: rotate(180deg); }
+.menu-list { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; min-width: 190px; margin: 0; padding: 8px 0; list-style: none; background: var(--paper-light); border: 1px solid var(--ink); box-shadow: 0 10px 24px rgba(21, 20, 19, .12); }
+.menu-list[hidden] { display: none; }
+.menu-list a { display: block; padding: 10px 18px; }
+.menu-list a:hover, .menu-list a:focus-visible { background: var(--paper); text-decoration: none; }
 .topbar a { text-decoration: none; }
 .topbar a:hover { text-decoration: underline; }
 .topbar-cta { font-weight: 600; }
@@ -234,7 +243,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lede { font-size: 18px; font-style: italic; color: var(--ink-mid); max-width: 520px; }
 
 /* Section pages (Weddings, Corporate) */
-.topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.menu-list a[aria-current="page"], .topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .masthead-sm { justify-content: center; padding: 14px 0; }
 .masthead-sm .nameplate { flex: 1 1 100%; font-size: clamp(44px, 6vw, 84px); }
 .crumbs { font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); padding: 16px 0 0; }

@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter+Tight:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=20">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -124,11 +124,14 @@
   <div class="paper">
     <div class="topbar">
       <nav class="topnav" aria-label="Main">
-        <a href="/">Front page</a>
-        <a href="/weddings">Weddings</a>
-        <a href="/corporate" aria-current="page">Corporate</a>
-        <a href="/#tour">3D tour</a>
-        <a href="/#classifieds">Classifieds</a>
+        <div class="menu" data-menu>
+          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-btn>Menu <span class="menu-caret" aria-hidden="true">▾</span></button>
+          <ul id="site-menu" class="menu-list" data-menu-list hidden>
+            <li><a href="/weddings">Weddings</a></li>
+            <li><a href="/corporate" aria-current="page">Corporate</a></li>
+            <li><a href="/#classifieds">Packages</a></li>
+          </ul>
+        </div>
       </nav>
       <span class="topbar-right"><a class="topbar-tel" href="tel:+16473345323">(647) 334-5323</a><a class="topbar-cta" href="/#coupon">Book a fitting →</a></span>
     </div>
@@ -271,6 +274,6 @@
     </footer>
   </div>
 
-  <script src="/assets/site.js?v=16" defer></script>
+  <script src="/assets/site.js?v=17" defer></script>
 </body>
 </html>

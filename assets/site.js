@@ -22,6 +22,28 @@
   function $all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function byId(id) { for (var i = 0; i < FABRICS.length; i++) if (FABRICS[i].id === id) return FABRICS[i]; return FABRICS[0]; }
 
+  /* Top menu (dropdown) */
+  (function () {
+    var btn = document.querySelector("[data-menu-btn]");
+    var list = document.querySelector("[data-menu-list]");
+    if (!btn || !list) return;
+    function setOpen(open) {
+      btn.setAttribute("aria-expanded", String(open));
+      list.hidden = !open;
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      setOpen(open);
+      if (open) { var first = list.querySelector("a"); if (first) first.focus(); }
+    });
+    list.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+    document.addEventListener("click", function (e) { if (!e.target.closest("[data-menu]")) setOpen(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { setOpen(false); btn.focus(); }
+    });
+  })();
+
   /* Year + dateline */
   $all("[data-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
   var today = $("[data-today]");
