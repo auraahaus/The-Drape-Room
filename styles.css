@@ -202,6 +202,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-width: 2px; padding-bottom: 7px; }
 .field.has-error input, .field.has-error select { border-bottom-color: #9b1c1c; }
 .field.has-error label { color: #9b1c1c; }
+.field .hint { font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
 .consent { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); cursor: pointer; }
 .consent input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); cursor: pointer; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

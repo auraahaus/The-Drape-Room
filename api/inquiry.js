@@ -66,6 +66,8 @@ module.exports = async function handler(req, res) {
     package: clean(body.package) || clean(body.roomSize),
     hours: clean(body.hours),
     venue: clean(body.venue),
+    hall: clean(body.hall),
+    times: clean(body.times),
     guests: clean(body.guests),
     palette: clean(body.palette),
     message: clean(body.message),
@@ -76,7 +78,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Content checks: links in the name, piles of links, sales pitches.
-  const allText = [data.name, data.venue, data.palette, data.message].join(" \n ");
+  const allText = [data.name, data.venue, data.hall, data.times, data.palette, data.message].join(" \n ");
   if (guard.linkCount(data.name) > 0) return drop("link in name");
   if (guard.linkCount(allText) > 2) return drop("too many links");
   const score = guard.pitchScore(allText);
@@ -114,7 +116,9 @@ module.exports = async function handler(req, res) {
     ["Event type", data.eventType],
     ["Package", packageLine],
     ["Hours", data.hours],
+    ["Start / end time", data.times || "-"],
     ["Venue & city", data.venue || "-"],
+    ["Hall or room", data.hall || "-"],
     ["Guest count", data.guests],
     ["Palette", data.palette || "-"],
     ["Message", data.message || "-"],
