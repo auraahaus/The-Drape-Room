@@ -64,8 +64,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .menu { position: relative; }
 .menu-btn { background: none; border: 0; padding: 4px 0; margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .menu-btn:hover { text-decoration: underline; }
-.menu-caret { font-size: 9px; transition: transform .2s; }
-.menu-btn[aria-expanded="true"] .menu-caret { transform: rotate(180deg); }
+.menu-caret { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.menu-btn[aria-expanded="true"] .menu-caret { transform: translateY(1px) rotate(225deg); }
 .menu-list { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; min-width: 190px; margin: 0; padding: 8px 0; list-style: none; background: var(--paper-light); border: 1px solid var(--ink); box-shadow: 0 10px 24px rgba(21, 20, 19, .12); }
 .menu-list[hidden] { display: none; }
 .menu-list a { display: block; padding: 10px 18px; }
@@ -188,10 +188,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .society-row { grid-template-columns: 1fr; gap: 48px; max-width: 460px; margin: 0 auto; }
   .society-plate:nth-child(2) { margin-top: 0; }
 }
-.letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 32px; }
-.letter { border-top: 1px solid var(--ink); padding-top: 12px; }
-.letter h3 { font-family: var(--display); font-size: 26px; line-height: 1.1; margin-bottom: 8px; }
-.letter p { font-size: 15px; line-height: 1.6; }
+.letters { max-width: 860px; border-bottom: 1px solid var(--ink); }
+.letter { border-top: 1px solid var(--ink); }
+.letter summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.letter summary::-webkit-details-marker { display: none; }
+.letter summary::after { content: "+"; flex: none; font-size: 24px; line-height: 1; font-weight: 300; transition: transform .2s; }
+.letter[open] summary::after { transform: rotate(45deg); }
+.letter summary:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.letter summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.letter h3 { font-family: var(--display); font-size: 22px; line-height: 1.2; margin: 0; font-weight: 400; }
+.letter-answer { padding: 0 40px 18px 0; }
+.letter-answer p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
 
 /* Coupon / enquiry */
 .coupon { margin-top: 72px; border: 2px dashed var(--ink); padding: clamp(24px, 4vw, 40px); position: relative; display: flex; flex-wrap: wrap; gap: 40px 48px; }
