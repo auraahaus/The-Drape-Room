@@ -114,17 +114,15 @@ function buildScene(canvas, onInteract, opts) {
     const led = M('#ff3a44', { emissive: lin('#ff2a36').map((x) => x * 3) });
     // Each wall runs a little past the corners (CE) so neighbouring drapes overlap and no corner shows a gap
     const CE = 0.55;
-    const RR = room ? 0.42 : 0;          // radius of the soft rolled top edge (ballroom look)
-    const HT = H - RR;                   // walls hang from the start of the roll
-    add(xf(pleat(W + 2 * CE, H, (v) => v * HT, -1), { t: [0, 0, -HD2] }), fabric);
-    add(xf(pleat(D + 2 * CE, H, (v) => v * HT, -1), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
-    add(xf(pleat(D + 2 * CE, H, (v) => v * HT, -1), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
-    add(xf(pleat(OL + W / 2 + CE, H, (v) => v * HT, 1), { t: [(OL - W / 2 - CE) / 2, 0, HD2] }), fabric);
-    add(xf(pleat(W / 2 - OR + CE, H, (v) => v * HT, 1), { t: [(OR + W / 2 + CE) / 2, 0, HD2] }), fabric);
+    add(xf(pleat(W + 2 * CE, H, (v) => v * H, -1), { t: [0, 0, -HD2] }), fabric);
+    add(xf(pleat(D + 2 * CE, H, (v) => v * H, -1), { ry: Math.PI / 2, t: [-W / 2, 0, 0] }), fabric);
+    add(xf(pleat(D + 2 * CE, H, (v) => v * H, -1), { ry: -Math.PI / 2, t: [W / 2, 0, 0] }), fabric);
+    add(xf(pleat(OL + W / 2 + CE, H, (v) => v * H, 1), { t: [(OL - W / 2 - CE) / 2, 0, HD2] }), fabric);
+    add(xf(pleat(W / 2 - OR + CE, H, (v) => v * H, 1), { t: [(OR + W / 2 + CE) / 2, 0, HD2] }), fabric);
     const YT = 3.6;
     [[OL, 1], [OR, -1]].forEach(([edge, dir]) => {
       add(grid(140, 90, (u, v) => {
-        const y = v * (room ? HT + 0.05 : H); const w = y >= YT ? 0.5 + (room ? 1.75 : 1.55) * Math.pow((y - YT) / (H - YT), 0.75) : 0.5 + 0.7 * Math.pow((YT - y) / YT, 1.3);
+        const y = v * H; const w = y >= YT ? 0.5 + 1.55 * Math.pow((y - YT) / (H - YT), 0.75) : 0.5 + 0.7 * Math.pow((YT - y) / YT, 1.3);
         let z = 0.07 * Math.sqrt(2.05 / w) * Math.sin(u * 7 * Math.PI * 2) + 0.18 * Math.exp(-Math.pow((y - YT) / 0.9, 2)) * u;
         if (y < 0.9) z += Math.pow((0.9 - y) / 0.9, 1.6) * (0.65 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
         return [edge + dir * u * w, y, HD2 + 0.18 + z];
@@ -132,28 +130,15 @@ function buildScene(canvas, onInteract, opts) {
       add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), gold);
       add(xf(sphere(0.19, 20), { s: [1, 1.4, 0.85], t: [edge + dir * 0.4, YT - 0.06, HD2 + 0.44] }), gold);
     });
-    if (!room) {
     add(grid(Math.round(32 * W), 36, (u, v) => {
       const x = (u - 0.5) * (W + 0.4), uu = x / (W / 2 + 0.2), vv = 1 - v, sag = 1 - uu * uu;
       return [x, H - 0.75 + 0.8 - vv * 1.6 * (0.45 + 0.55 * sag), HD2 + 0.35 + 0.28 * Math.sin(Math.PI * vv) * sag + 0.06 * Math.sin(vv * 22 + uu * 3) * sag];
     }), fabric);
     add(xf(pleat(W + 0.4, 0.8, (v) => H - 0.75 + v * 0.8), { t: [0, 0, HD2 + 0.4] }), fabric);
-    } else {
-      // Velvet rolling softly over the top frame on all four sides; the folds fade as the fabric pulls flat across the top
-      const roll = (len, place) => grid(Math.round(len * 40), 14, (u, v) => {
-        const sAl = (u - 0.5) * len, a = v * Math.PI / 2, fade = Math.cos(a);
-        const r = RR + fade * (0.11 * Math.sin((sAl / 0.62) * Math.PI * 2 + Math.sin(sAl * 0.27) * 1.6) + 0.035 * Math.sin((sAl / 0.23) * Math.PI * 2));
-        return place(sAl, r * Math.cos(a), HT + r * Math.sin(a));
-      });
-      add(roll(W + 2 * RR, (sx, out, y) => [sx, y, HD2 - RR + out]), fabric);
-      add(roll(W + 2 * RR, (sx, out, y) => [sx, y, -HD2 + RR - out]), fabric);
-      add(roll(D + 2 * RR, (sz, out, y) => [-W / 2 + RR - out, y, sz]), fabric);
-      add(roll(D + 2 * RR, (sz, out, y) => [W / 2 - RR + out, y, sz]), fabric);
-    }
     const roofAt = meshes.length;
     add(grid(Math.round(W * 26), 40, (u, v) => {
-      const x = (u - 0.5) * (W - 2 * RR), z = (v - 0.5) * (D - 2 * RR), sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
-      return [x, (room ? H + 0.02 : H - 0.05) - (room ? 0.35 : 0.55) * sag - 0.035 * Math.abs(Math.sin((x / 0.55) * Math.PI)) * (0.4 + sag), z];
+      const x = (u - 0.5) * W, z = (v - 0.5) * D, sag = (1 - Math.pow(2 * u - 1, 2)) * (1 - Math.pow(2 * v - 1, 2));
+      return [x, H - 0.05 - 0.55 * sag - 0.035 * Math.abs(Math.sin((x / 0.55) * Math.PI)) * (0.4 + sag), z];
     }), fabric);
     meshes[roofAt].roof = true;
     let floorAt = -1;
