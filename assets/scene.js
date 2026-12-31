@@ -92,9 +92,10 @@ function buildScene(canvas, onInteract, opts) {
       const seed = Math.random() * 10;
       return grid(Math.round(width * 70), Math.max(8, Math.round(h0 * (dir ? 8 : 5.3))), (u, v) => {
         const x = (u - 0.5) * width, vv = 1 - v;
-        const wob = Math.sin(x * 1.7 + seed) * 0.6 + Math.sin(x * 0.53 + seed * 2) * 0.9;
-        const amp = 0.085 * (1 + 0.35 * vv) * (1 + 0.15 * Math.sin(x * 0.9 + seed));
-        let z = amp * Math.sin((x / 0.34) * Math.PI * 2 + wob) + 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv;
+        const wob = Math.sin(x * 1.7 + seed) * 0.6 + Math.sin(x * 0.53 + seed * 2) * 0.9 + (room ? Math.sin(x * 0.27 + seed * 3) * 1.6 : 0);
+        const amp = (room ? 0.15 : 0.085) * (1 + 0.35 * vv) * (1 + (room ? 0.45 : 0.15) * Math.sin(x * 0.9 + seed));
+        const per = room ? 0.62 + 0.18 * Math.sin(x * 0.41 + seed) : 0.34;
+        let z = amp * Math.sin((x / per) * Math.PI * 2 + wob) + (room ? 0.05 * Math.sin((x / 0.23) * Math.PI * 2 + seed) * (0.4 + vv) : 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv);
         if (vv > 0.96 && h0 > 2) z += (vv - 0.96) * 4;
         let y = fnY(v);
         if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
@@ -173,15 +174,17 @@ function buildScene(canvas, onInteract, opts) {
     [XO - 2.3, XO + 2.3].forEach((x) => add(tube(bez([x, 2.85, S1], [x, 2.1, S1 + 1.5], [x, 2.85, S2], 30), 0.06, [1, 0, 0]), M('#5b1a22', { rough: 0.6 })));
     } else {
       // Gold pedestals with red roses either side of the room, and a crystal chandelier over the front
-      const rose = M('#7c0c1c', { rough: 0.55, sheen: 0.4 }), leaf = M('#1f3a22', { rough: 0.6 });
+      const rose = M('#5c0614', { rough: 0.5 }), leaf = M('#17301b', { rough: 0.6 });
       let rs = 3; const rr = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
       [[-W / 2 - 3.2, HD2 + 1.2], [W / 2 + 3.2, HD2 + 1.2]].forEach(([px, pz]) => {
         add(merge([xf(cyl(0.62, 0.62, 4.6, 48), { t: [px, 2.3, pz] }), xf(cyl(0.7, 0.7, 0.12, 48), { t: [px, 4.62, pz] }), xf(cyl(0.3, 0.22, 1.1, 24), { t: [px, 5.2, pz] })]), gold);
         const bl = [], lv = [];
-        for (let k = 0; k < 70; k++) {
-          const a = rr() * Math.PI * 2, r = Math.pow(rr(), 0.6) * 1.35, up = rr();
-          const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r * 0.9, y = 6.1 + up * 1.7 - r * r * 0.32;
-          bl.push(xf(sphere(0.2 + rr() * 0.12, 12), { s: [1, 0.85, 1], t: [x, y, z] }));
+        for (let k = 0; k < 150; k++) {
+          const a = rr() * Math.PI * 2, r = Math.pow(rr(), 0.55) * 1.3, up = rr();
+          const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r * 0.9, y = 6.0 + up * 1.8 - r * r * 0.34;
+          const sz = 0.12 + rr() * 0.1;
+          bl.push(xf(sphere(sz, 10), { s: [1, 0.78, 1], t: [x, y, z] }));
+          bl.push(xf(sphere(sz * 0.55, 8), { s: [1, 0.6, 1], t: [x, y + sz * 0.55, z] }));
           if (k % 3 === 0) lv.push(xf(sphere(0.16, 8), { s: [1.6, 0.35, 0.8], ry: a, t: [px + Math.cos(a) * (r + 0.25), y - 0.25, pz + Math.sin(a) * (r + 0.25) * 0.9] }));
         }
         add(merge(bl), rose); add(merge(lv), leaf);
@@ -309,7 +312,12 @@ void main(){
     float nl=max(dot(N,L),0.0); diff+=uPC[i]*a*nl; vec3 Hh=normalize(L+V); spec+=uPC[i]*a*pow(max(dot(N,Hh),0.0),sp)*ks*nl;
   }
   vec3 col=base*(1.0-uMetal)*diff*ao + spec*mix(vec3(1.0),base,uMetal)*ao;
-  if(uMetal>0.5) col+=base*hemi*0.9;
+  if(uMetal>0.5){
+    vec3 R=reflect(-V,N);
+    float env=0.18+0.95*smoothstep(-0.15,0.35,R.y)+0.9*pow(max(0.0,1.0-abs(R.y+0.05)),14.0);
+    env*=0.85+0.15*sin(atan(R.z,R.x)*7.0);
+    col=base*env*(uAmb*1.6)+spec*base*1.4;
+  }
   if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*(0.4+1.2*velv*uVelv+0.6*(1.0-uVelv))*mix(vec3(1.0),base,0.5)*(diff*0.5+0.15)*ao; }
   col+=emi;
   col=mix(col,uBg,smoothstep(uFog.x,uFog.y,length(uCam-vPos)));
@@ -389,7 +397,7 @@ void main(){
     else if (bd) { const t = srgb(bd.top); gl.clearColor(t[0], t[1], t[2], 1); } else gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
 
     const EY = 5.0, IN = [XO - 0.9, EY, HD2 - 2.4], YAW0 = Math.atan2((-W / 2 + 0.95 + 0.4) - IN[0], 0 - IN[2]);
-    const st = { theta: 0.12, phi: room ? 1.46 : 1.42, rad: room ? 22 : 31, vt: 0, vp: 0, inK: 0, inT: 0, yaw: 0, pitch: -0.04, vy: 0, vpi: 0, velv: 0.85, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
+    const st = { theta: 0.12, phi: room ? 1.46 : 1.42, rad: room ? 27 : 31, vt: 0, vp: 0, inK: 0, inT: 0, yaw: 0, pitch: -0.04, vy: 0, vpi: 0, velv: 0.85, auto: true, still: !!(opts && opts.still), from: fabric.color.slice(), to: fabric.color.slice(), t0: 0, raf: 0, dead: false };
     let drag = null;
     const stopAuto = () => { if (st.auto) { st.auto = false; if (onInteract) onInteract(); } };
     let engaged = false;
@@ -418,7 +426,7 @@ void main(){
       if (bd && bd.float) { const tt = performance.now() / 1000; gl.uniform1f(U.uLift, st.still ? 0 : 0.18 * Math.sin(tt * 0.9)); } else gl.uniform1f(U.uLift, 0);
       st.theta += st.vt; st.phi = Math.min(Math.PI * 0.49, Math.max(0.15, st.phi + st.vp)); st.vt *= 0.88; st.vp *= 0.88;
       if (st.t0) { const k = Math.min(1, (performance.now() - st.t0) / 700); const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; fabric.color = st.from.map((v, i) => v + (st.to[i] - v) * e); if (k === 1) st.t0 = 0; }
-      const tg0 = [1, 4, 0]; const oe = [tg0[0] + st.rad * Math.sin(st.phi) * Math.sin(st.theta), tg0[1] + st.rad * Math.cos(st.phi), tg0[2] + st.rad * Math.sin(st.phi) * Math.cos(st.theta)];
+      const tg0 = [1, room ? 5.2 : 4, 0]; const oe = [tg0[0] + st.rad * Math.sin(st.phi) * Math.sin(st.theta), tg0[1] + st.rad * Math.cos(st.phi), tg0[2] + st.rad * Math.sin(st.phi) * Math.cos(st.theta)];
       // walk-in: orbit -> in front of the door -> through the opening -> standing inside, looking at the booth
       const now = performance.now(), dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;
       st.inK += ((st.inT ? 1 : 0) - st.inK) > 0 ? Math.min(dt / 2.4, 1 - st.inK) : -Math.min(dt / 1.8, st.inK);
