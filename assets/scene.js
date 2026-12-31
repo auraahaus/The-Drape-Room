@@ -11,10 +11,13 @@ const BACKDROPS = {
   bordeaux:  { floor: '#2A0C10', wall: '#4A141B', top: '#1A0709', glow: [0.45, 16] },
   // Floating: no floor or walls. The room hovers over a soft shadow in a dark, glowing void (CSS gradient behind a transparent canvas).
   ember:    { float: true, pool: '#B08A5E', poolA: 0.42, css: 'radial-gradient(ellipse 70% 75% at 50% 46%, #3B2F27 0%, #211B17 42%, #0D0B0A 78%, #080707 100%)', fog: '#120F0D' },
+  // A white, panelled ballroom with a glossy checkered floor, chandelier and roses (as in the styled photo)
+  ballroom: { room: true, wall: '#EFE6D8', fog: '#E9DFCF' },
   midnight: { float: true, pool: '#7D86A8', poolA: 0.34, css: 'radial-gradient(ellipse 70% 75% at 50% 46%, #2A2C36 0%, #17181F 42%, #0A0A0E 78%, #060608 100%)', fog: '#0E0F14' }
 };
 function buildScene(canvas, onInteract, opts) {
     const bd = BACKDROPS[(opts && opts.backdrop) || 'void'] || null;
+    const room = !!(bd && bd.room);
     const gl = canvas.getContext('webgl2', { antialias: true });
     if (!gl) return null;
     const lin = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.pow(c / 255, 2.2)); };
@@ -135,7 +138,18 @@ function buildScene(canvas, onInteract, opts) {
       return [x, H - 0.05 - 0.55 * sag - 0.035 * Math.abs(Math.sin((x / 0.55) * Math.PI)) * (0.4 + sag), z];
     }), fabric);
     meshes[roofAt].roof = true;
-    if (bd && bd.float) {
+    let floorAt = -1;
+    if (room) {
+      const RX = 44, RZ = 42, RH = 24;
+      floorAt = meshes.length;
+      add(grid(1, 1, (u, v) => [(v - 0.5) * 2 * RX, 0, (u - 0.5) * 2 * RZ]), M('#ECE6DC', { rough: 0.15, kind: 2.25 })); // glossy checkered marble
+      const wallM = M('#000000', { kind: 6 });
+      add(grid(1, 1, (u, v) => [(u - 0.5) * 2 * RX, v * RH, -RZ]), wallM);
+      add(grid(1, 1, (u, v) => [(0.5 - u) * 2 * RX, v * RH, RZ]), wallM);
+      add(grid(1, 1, (u, v) => [-RX, v * RH, (0.5 - u) * 2 * RZ]), wallM);
+      add(grid(1, 1, (u, v) => [RX, v * RH, (u - 0.5) * 2 * RZ]), wallM);
+      add(grid(1, 1, (u, v) => [(u - 0.5) * 2 * RX, RH, (v - 0.5) * 2 * RZ]), wallM);
+    } else if (bd && bd.float) {
       /* no floor: the shadow quad is added after the rest of the scene */
     } else if (!bd) {
       add(grid(1, 1, (u, v) => [(u - 0.5) * 110, 0, (v - 0.5) * 110]), M('#2A2830', { rough: 0.28, kind: 2 }));
@@ -149,15 +163,39 @@ function buildScene(canvas, onInteract, opts) {
       const nP = prof.length - 1;
       add(grid(128, nP, (u, v) => { const q = prof[Math.round(v * nP)], a = u * Math.PI * 2; return [1 + Math.cos(a) * q[0], q[1], Math.sin(a) * q[0]]; }), M('#000000', { kind: 4 }));
     }
+    const S1 = HD2 + 3.2, S2 = HD2 + 6.2;
+    if (!room) {
     add(xf(box(W, 0.18, D), { t: [0, 0.09, 0] }), M('#ECE6DC', { rough: 0.22, kind: 2.25 })); // checkered marble floor (top face)
     add(xf(box(3.4, 0.02, 7), { t: [XO, 0.01, HD2 + 3.6] }), M('#5C0B16', { rough: 0.95, kind: 2 })); // red carpet
-    const S1 = HD2 + 3.2, S2 = HD2 + 6.2;
     [[XO - 2.3, S1], [XO + 2.3, S1], [XO - 2.3, S2], [XO + 2.3, S2]].forEach(([x, z]) => {
       add(merge([xf(cyl(0.06, 0.06, 3, 16), { t: [x, 1.5, z] }), xf(cyl(0.28, 0.3, 0.06, 28), { t: [x, 0.03, z] }), xf(sphere(0.1, 14), { t: [x, 3.02, z] })]), gold);
     });
     [XO - 2.3, XO + 2.3].forEach((x) => add(tube(bez([x, 2.85, S1], [x, 2.1, S1 + 1.5], [x, 2.85, S2], 30), 0.06, [1, 0, 0]), M('#5b1a22', { rough: 0.6 })));
+    } else {
+      // Gold pedestals with red roses either side of the room, and a crystal chandelier over the front
+      const rose = M('#7c0c1c', { rough: 0.55, sheen: 0.4 }), leaf = M('#1f3a22', { rough: 0.6 });
+      let rs = 3; const rr = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
+      [[-W / 2 - 3.2, HD2 + 1.2], [W / 2 + 3.2, HD2 + 1.2]].forEach(([px, pz]) => {
+        add(merge([xf(cyl(0.62, 0.62, 4.6, 48), { t: [px, 2.3, pz] }), xf(cyl(0.7, 0.7, 0.12, 48), { t: [px, 4.62, pz] }), xf(cyl(0.3, 0.22, 1.1, 24), { t: [px, 5.2, pz] })]), gold);
+        const bl = [], lv = [];
+        for (let k = 0; k < 70; k++) {
+          const a = rr() * Math.PI * 2, r = Math.pow(rr(), 0.6) * 1.35, up = rr();
+          const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r * 0.9, y = 6.1 + up * 1.7 - r * r * 0.32;
+          bl.push(xf(sphere(0.2 + rr() * 0.12, 12), { s: [1, 0.85, 1], t: [x, y, z] }));
+          if (k % 3 === 0) lv.push(xf(sphere(0.16, 8), { s: [1.6, 0.35, 0.8], ry: a, t: [px + Math.cos(a) * (r + 0.25), y - 0.25, pz + Math.sin(a) * (r + 0.25) * 0.9] }));
+        }
+        add(merge(bl), rose); add(merge(lv), leaf);
+      });
+      const CX = -1.5, CY = H + 3.9, CZ = HD2 + 2.6, crystal = M('#fff7ea', { emissive: [0.9, 0.78, 0.6], rough: 0.04, metal: 0.4 });
+      const drops = [];
+      [[2.1, 0, 16], [1.6, 0.75, 13], [1.05, 1.45, 10], [0.5, 2.1, 7]].forEach(([R, y, n]) => {
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; for (let j = 0; j < 3; j++) drops.push(xf(sphere(0.09 - j * 0.015, 8), { s: [1, 1.6, 1], t: [CX + Math.cos(a) * R, CY + y - 0.3 - j * 0.28, CZ + Math.sin(a) * R] })); }
+      });
+      add(merge(drops), crystal);
+      add(merge([xf(torus(2.1, 0.05, 64, 8), { rx: Math.PI / 2, t: [CX, CY, CZ] }), xf(torus(1.05, 0.045, 48, 8), { rx: Math.PI / 2, t: [CX, CY + 1.45, CZ] }), xf(cyl(0.05, 0.05, 24 - CY - 2.1, 8), { t: [CX, (24 + CY + 2.1) / 2, CZ] })]), gold);
+    }
     const BX = -W / 2 + 0.95, BZ = 0, boothFrom = meshes.length;
-    const B = [0, 0.18, 0], HW = 2.0, HH = 3.6, HD = 0.22, HY = B[1] + 4.55, FZ = B[2] + HD / 2 + 0.04;
+    const B = [0, room ? 0 : 0.18, 0], HW = 2.0, HH = 3.6, HD = 0.22, HY = B[1] + 4.55, FZ = B[2] + HD / 2 + 0.04;
     add(xf(extrude(HW, HH, 0.38, HD), { t: [0, HY, B[2]] }), gloss);
     [[-1, 1, 1.25, 0.6], [1, 1, 1.25, 0.6], [-1, -1, 0.55, 0.32], [1, -1, 0.55, 0.32]].forEach(([sx, sy, vL, hL]) => {
       const x0 = sx * (HW / 2 - 0.12), y0 = HY + sy * (HH / 2 - 0.12), r = 0.26; const pts = [];
@@ -187,13 +225,13 @@ function buildScene(canvas, onInteract, opts) {
 
     if (bd && bd.float) add(grid(1, 1, (u, v) => [0.5 + (u - 0.5) * 34, -3.4, 3 + (v - 0.5) * 32]), M('#000000', { kind: 5 }));
     const vs = `#version 300 es
-in vec3 aPos; in vec3 aNor; in vec2 aUv; uniform mat4 uVP; uniform float uLift, uKind; out vec3 vPos; out vec3 vNor; out vec2 vUv;
-void main(){ vec3 p=aPos; if(uKind<4.5) p.y+=uLift; vPos=aPos; vNor=aNor; vUv=aUv; gl_Position=uVP*vec4(p,1.0); }`;
+in vec3 aPos; in vec3 aNor; in vec2 aUv; uniform mat4 uVP; uniform float uLift, uKind, uMirror; out vec3 vPos; out vec3 vNor; out vec2 vUv;
+void main(){ vec3 p=aPos; if(uKind<4.5) p.y+=uLift; if(uMirror>0.5) p.y=-p.y; vPos=aPos; vNor=aNor; vUv=aUv; gl_Position=uVP*vec4(p,1.0); }`;
     const f = (x) => x.toFixed(2);
     const fs = `#version 300 es
 precision highp float;
 in vec3 vPos; in vec3 vNor; in vec2 vUv;
-uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss, uVelv; uniform sampler2D uTex, uDet;
+uniform vec3 uCam, uColor, uEmissive, uBg, uBdF, uBdW, uBdT, uBdP; uniform float uRough, uMetal, uKind, uSheen, uGloss, uVelv, uFloorA, uAmb, uMirror; uniform vec2 uFog, uDetS; uniform sampler2D uTex, uDet;
 uniform vec3 uDirD[3]; uniform vec3 uDirC[3];
 uniform vec3 uPP[14]; uniform vec3 uPC[14]; uniform vec4 uPS[14]; uniform float uPR[14]; uniform int uPN;
 out vec4 o;
@@ -202,11 +240,11 @@ float blob(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return exp(-dot(d,d)); }
 void main(){
   vec3 N=normalize(vNor); if(!gl_FrontFacing) N=-N;
   vec3 V=normalize(uCam-vPos);
-  vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0; float velv=0.5;
+  vec3 base=uColor; vec3 emi=uEmissive; float ao=1.0; float velv=0.5; float isDark=0.0;
   if(uKind>2.5){ base=pow(texture(uTex,vUv).rgb, vec3(2.2)); emi=base*1.1; }
   if(abs(uKind-2.25)<0.05 && N.y>0.5){
     vec2 t=vec2(vPos.x+vPos.z, vPos.x-vPos.z)*0.70711/2.0; vec2 c=floor(t); vec2 g=abs(fract(t)-0.5);
-    bool dark=mod(c.x+c.y,2.0)>0.5;
+    bool dark=mod(c.x+c.y,2.0)>0.5; isDark=dark?1.0:0.0;
     vec3 ivory=vec3(0.80,0.77,0.71), noir=vec3(0.018,0.017,0.018);
     float vein=h(floor(vPos.xz*14.0))*0.5+h(floor(vPos.xz*5.0+c))*0.5;
     base=dark? noir*(0.85+0.3*vein) : ivory*(0.94+0.08*vein);
@@ -215,7 +253,7 @@ void main(){
   if(uKind>0.5&&uKind<1.5){
     float s=h(vec2(floor(vPos.x*55.0+vPos.z*55.0),1.0)); float f=h(floor(vec2(vPos.x*90.0+vPos.z*90.0, vPos.y*30.0)));
     base*=0.93+0.05*s+0.03*f; ao*=mix(0.6,1.0,smoothstep(0.0,1.4,vPos.y));
-    vec2 tc=abs(N.y)>0.75 ? vPos.xz*vec2(0.42,0.11) : vec2((vPos.x+vPos.z)*0.42, vPos.y*0.11);
+    vec2 tc=abs(N.y)>0.75 ? vPos.xz*uDetS : vec2((vPos.x+vPos.z)*uDetS.x, vPos.y*uDetS.y);
     float dv=texture(uDet,tc).r; velv=dv;
     base*=mix(1.0, 0.72+0.56*dv, uVelv);
   }
@@ -225,6 +263,28 @@ void main(){
     ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},-2.50), vec2(0.55)); ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},2.50), vec2(0.55));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S1)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S1)}), vec2(0.35));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S2)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S2)}), vec2(0.35));
+  }
+  if(uKind>5.5){
+    // panelled ballroom walls: cream paint, raised mouldings, warm uplights
+    vec3 c=uBdW; float y=vPos.y;
+    if(abs(N.y)>0.5){ c*=0.9; float r=length(vPos.xz-vec2(-1.5,${f(HD2 + 2.6)})); c*=1.0+0.35*exp(-r*r/60.0); }
+    else {
+      float u=abs(N.x)>0.5 ? vPos.z : vPos.x;
+      float pw=7.0; float cu=fract(u/pw); float px=abs(cu-0.5)*pw;      // distance from panel centre
+      float hw=pw*0.5-0.75;
+      float upper=step(4.4,y)*step(y,17.5), lower=step(0.9,y)*step(y,3.4);
+      float edgeU=min(hw-px, min(y-4.4, 17.5-y)), edgeL=min(hw-px, min(y-0.9, 3.4-y));
+      float e=upper>0.5? edgeU : (lower>0.5? edgeL : 9.0);
+      float line=smoothstep(0.22,0.12,abs(e-0.0))+0.7*smoothstep(0.16,0.06,abs(e-0.28));
+      c*=1.0-0.10*line;
+      c*=1.0-0.12*smoothstep(0.15,0.0,abs(y-3.9))+0.05*smoothstep(0.06,0.0,abs(y-4.05)); // dado rail
+      c*=1.0-0.18*smoothstep(0.5,0.0,y);                                                  // skirting
+      c*=1.0-0.06*smoothstep(19.0,24.0,y);
+      float g=exp(-px*px/2.6)*exp(-max(y-0.3,0.0)/5.5);                                 // uplight between panels
+      c+=vec3(1.0,0.72,0.42)*0.55*g*step(0.5,1.0-abs(cu-0.5)*2.0+0.5);
+    }
+    vec3 col=c*1.02; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
+    o=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2))*mix(0.985,1.0,h(floor(gl_FragCoord.xy))), 1.0); return;
   }
   if(uKind>4.5){ float d=length(vUv-0.5)*2.0; float a=exp(-d*d*3.4)*(1.0-smoothstep(0.8,1.0,d)); o=vec4(uBdF, a*uBdP.x); return; }
   if(uKind>3.5){
@@ -236,7 +296,7 @@ void main(){
     c*=mix(0.97,1.0,h(floor(gl_FragCoord.xy)));
     o=vec4(clamp(c*ao,0.0,1.0),1.0); return;
   }
-  vec3 hemi=mix(vec3(0.02,0.014,0.01), vec3(1.0,0.88,0.74), N.y*0.5+0.5)*0.42;
+  vec3 hemi=mix(vec3(0.02,0.014,0.01), vec3(1.0,0.88,0.74), N.y*0.5+0.5)*uAmb;
   vec3 diff=hemi; vec3 spec=vec3(0.0);
   float sp=mix(8.0,256.0,pow(1.0-uRough,2.0)); float ks=mix(0.04,1.0,uMetal)*(1.0-uRough*0.85)+uGloss;
   for(int i=0;i<3;i++){ vec3 L=normalize(uDirD[i]); float nl=max(dot(N,L),0.0); diff+=uDirC[i]*nl; vec3 Hh=normalize(L+V); spec+=uDirC[i]*pow(max(dot(N,Hh),0.0),sp)*ks*nl; }
@@ -251,15 +311,17 @@ void main(){
   if(uMetal>0.5) col+=base*hemi*0.9;
   if(uKind>0.5&&uKind<1.5){ float fr=pow(1.0-max(dot(N,V),0.0),3.0); col+=fr*uSheen*(0.4+1.2*velv*uVelv+0.6*(1.0-uVelv))*mix(vec3(1.0),base,0.5)*(diff*0.5+0.15)*ao; }
   col+=emi;
-  col=mix(col,uBg,smoothstep(44.0,95.0,length(uCam-vPos)));
+  col=mix(col,uBg,smoothstep(uFog.x,uFog.y,length(uCam-vPos)));
+  if(uMirror>0.5) col*=0.8;
   col*=1.05; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
-  o=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2)),1.0);
+  float alpha=1.0; if(uFloorA>0.5) alpha=mix(0.9,0.72,isDark);
+  o=vec4(pow(clamp(col,0.0,1.0),vec3(1.0/2.2)),alpha);
 }`;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
     gl.useProgram(prog);
-    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift', 'uVelv', 'uDet'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    const U = {}; ['uVP', 'uCam', 'uColor', 'uEmissive', 'uBg', 'uRough', 'uMetal', 'uKind', 'uSheen', 'uGloss', 'uTex', 'uDirD', 'uDirC', 'uPP', 'uPC', 'uPS', 'uPR', 'uPN', 'uBdF', 'uBdW', 'uBdT', 'uBdP', 'uLift', 'uVelv', 'uDet', 'uMirror', 'uFloorA', 'uAmb', 'uFog', 'uDetS'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     const aPos = gl.getAttribLocation(prog, 'aPos'), aNor = gl.getAttribLocation(prog, 'aNor'), aUv = gl.getAttribLocation(prog, 'aUv');
     meshes.forEach((m) => {
       m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
@@ -295,7 +357,11 @@ void main(){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dimg); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     };
-    dimg.src = '/assets/img/velvet-detail.jpg?v=1';
+    dimg.src = room ? '/assets/img/velvet-crush.jpg?v=1' : '/assets/img/velvet-detail.jpg?v=1';
+    gl.uniform2fv(U.uDetS, room ? [0.24, 0.2] : [0.42, 0.11]);
+    gl.uniform1f(U.uAmb, room ? 0.7 : 0.42);
+    gl.uniform2fv(U.uFog, room ? [120, 240] : [44, 95]);
+    gl.uniform1f(U.uMirror, 0); gl.uniform1f(U.uFloorA, 0);
     const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
     gl.uniform3fv(U.uDirD, [...norm([-6, 18, 22]), ...norm([8, 16, -20]), ...norm([-20, 14, -2])]);
     gl.uniform3fv(U.uDirC, [1.6, 1.44, 1.25, 0.9, 0.76, 0.62, 0.7, 0.63, 0.56]);
@@ -308,14 +374,17 @@ void main(){
     lights.push({ p: [BX + 0.8, HY + 1.2, BZ], c: [4.5, 4.4, 4.2], s: [1, 0, 0, -2], r: 14 });
     lights.push({ p: [BX + 0.9, HY, BZ], c: [2.6, 0.45, 0.5], s: [1, 0, 0, -2], r: 8 });
     lights.push({ p: [BX + 0.9, B[1] + 0.35, BZ], c: [1.0, 0.2, 0.25], s: [1, 0, 0, -2], r: 4 });
+    if (room) lights.push({ p: [-1.5, H + 2.6, HD2 + 2.6], c: [9.0, 7.6, 5.6], s: [0, -1, 0, -2], r: 26 });
     gl.uniform3fv(U.uPP, lights.flatMap((l) => l.p)); gl.uniform3fv(U.uPC, lights.flatMap((l) => l.c));
     gl.uniform4fv(U.uPS, lights.flatMap((l) => l.s)); gl.uniform1fv(U.uPR, lights.map((l) => l.r)); gl.uniform1i(U.uPN, lights.length);
     const srgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
-    const bg = lin(bd ? (bd.float ? bd.fog : bd.wall) : '#16171F'); gl.uniform3fv(U.uBg, bd ? bg.map((x) => x * 0.8) : bg); gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uDet, 1);
+    const bg = lin(bd ? (bd.float || bd.room ? bd.fog : bd.wall) : '#16171F'); gl.uniform3fv(U.uBg, bd && !room ? bg.map((x) => x * 0.8) : bg); gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uDet, 1);
     if (bd && bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.pool)); gl.uniform3fv(U.uBdP, [bd.poolA, 0, 0]); }
-    if (bd && !bd.float) { gl.uniform3fv(U.uBdF, srgb(bd.floor)); gl.uniform3fv(U.uBdW, srgb(bd.wall)); gl.uniform3fv(U.uBdT, srgb(bd.top)); gl.uniform3fv(U.uBdP, [bd.glow[0], bd.glow[1], 0]); }
+    if (room) gl.uniform3fv(U.uBdW, lin(bd.wall).map((x) => x * 1.05));
+    if (bd && !bd.float && !room) { gl.uniform3fv(U.uBdF, srgb(bd.floor)); gl.uniform3fv(U.uBdW, srgb(bd.wall)); gl.uniform3fv(U.uBdT, srgb(bd.top)); gl.uniform3fv(U.uBdP, [bd.glow[0], bd.glow[1], 0]); }
     gl.enable(gl.DEPTH_TEST);
     if (bd && bd.float) { canvas.style.background = bd.css; gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+    else if (room) { const t = srgb(bd.wall); gl.clearColor(t[0], t[1], t[2], 1); }
     else if (bd) { const t = srgb(bd.top); gl.clearColor(t[0], t[1], t[2], 1); } else gl.clearColor(Math.pow(bg[0], 1 / 2.2), Math.pow(bg[1], 1 / 2.2), Math.pow(bg[2], 1 / 2.2), 1);
 
     const EY = 5.0, IN = [XO - 0.9, EY, HD2 - 2.4], YAW0 = Math.atan2((-W / 2 + 0.95 + 0.4) - IN[0], 0 - IN[2]);
@@ -327,7 +396,7 @@ void main(){
     canvas.addEventListener('pointerleave', () => { engaged = false; });
     canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (st.inT) { st.vy += dx * 0.0016; st.vpi -= dy * 0.0012; } else { st.vt -= dx * 0.0009; st.vp -= dy * 0.0009; } drag = [e.clientX, e.clientY]; });
     const up = () => { drag = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-    canvas.addEventListener('wheel', (e) => { if (st.inT || (!engaged && !e.ctrlKey)) return; e.preventDefault(); stopAuto(); st.rad = Math.min(52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { if (st.inT || (!engaged && !e.ctrlKey)) return; e.preventDefault(); stopAuto(); st.rad = Math.min(room ? 38 : 52, Math.max(8, st.rad * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 
     const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; };
     const look = (e, c) => {
@@ -366,10 +435,23 @@ void main(){
       const showRoof = st.inK > 0.01 || eye[1] < H - 0.3;
       gl.uniform1f(U.uVelv, st.velv);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, det); gl.activeTexture(gl.TEXTURE0);
-      meshes.forEach((m) => {
-        if (m.roof && !showRoof) return;
+      const draw = (m) => {
         gl.uniform3fv(U.uColor, m.m.color); gl.uniform3fv(U.uEmissive, m.m.emissive); gl.uniform1f(U.uRough, m.m.rough); gl.uniform1f(U.uMetal, m.m.metal); gl.uniform1f(U.uKind, m.m.kind); gl.uniform1f(U.uSheen, m.m.sheen || 0); gl.uniform1f(U.uGloss, m.m.gloss || 0);
         gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+      };
+      if (room && floorAt >= 0) {
+        // mirror image under the glossy floor, then the floor blended over it
+        gl.uniform1f(U.uMirror, 1);
+        meshes.forEach((m, k) => { if (k === floorAt || (m.roof && !showRoof)) return; draw(m); });
+        gl.uniform1f(U.uMirror, 0);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.uFloorA, 1);
+        draw(meshes[floorAt]);
+        gl.uniform1f(U.uFloorA, 0); gl.disable(gl.BLEND);
+      }
+      meshes.forEach((m, k) => {
+        if (k === floorAt) return;
+        if (m.roof && !showRoof) return;
+        draw(m);
       });
       st.raf = requestAnimationFrame(frame);
     };
