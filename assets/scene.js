@@ -212,14 +212,19 @@ function buildScene(canvas, onInteract, opts) {
     add(xf(extrude(2.1, 1.5, 0.35, 0.14), { rx: -Math.PI / 2, t: [0, B[1] + 0.13, B[2]] }), gloss);
     add(xf(extrude(2.16, 1.56, 0.37, 0.025), { rx: -Math.PI / 2, t: [0, B[1] + 0.045, B[2]] }), led);
     for (let k = boothFrom; k < meshes.length; k++) xf(meshes[k].g, { ry: Math.PI / 2, t: [BX, 0, BZ] });
-    const plinth = M('#ECE6DC', { rough: 0.5 });
-    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    [[-W / 2 + 1.0, -2.5], [-W / 2 + 1.0, 2.5]].forEach(([px, pz]) => {
-      add(xf(cyl(0.38, 0.38, 2.6, 40), { t: [px, 1.48, pz] }), plinth);
-      const ps = [];
-      for (let k = 0; k < 24; k++) { const a = rnd() * Math.PI * 2, r = rnd() * 0.45; ps.push(xf(sphere(0.12 + rnd() * 0.08, 12), { t: [px + Math.cos(a) * r, 3.1 + rnd() * 0.5 - r * 0.6, pz + Math.sin(a) * r] })); }
-      add(merge(ps), M('#f4efe8', { rough: 0.7 }));
-    });
+    // Small printer table beside the photo booth, with the photo printer on top
+    const TX = BX, TZ = 2.35, TH = 2.6, TW = 1.3, TD = 1.1;
+    add(merge([
+      xf(box(TD, 0.08, TW), { t: [TX, TH, TZ] }),
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sz]) => xf(cyl(0.035, 0.035, TH - 0.04, 12), { t: [TX + sx * (TD / 2 - 0.08), (TH - 0.04) / 2, TZ + sz * (TW / 2 - 0.08)] })),
+      xf(box(TD - 0.2, 0.03, TW - 0.2), { t: [TX, 0.5, TZ] })
+    ]), gloss);
+    const PY = TH + 0.04;
+    add(xf(box(0.95, 0.62, 0.9), { t: [TX - 0.02, PY + 0.31, TZ] }), M('#26262a', { rough: 0.45 }));            // printer body
+    add(xf(box(0.02, 0.4, 0.78), { t: [TX + 0.465, PY + 0.33, TZ] }), M('#3b3b42', { rough: 0.3 }));            // front panel
+    add(xf(box(0.04, 0.03, 0.62), { t: [TX + 0.48, PY + 0.17, TZ] }), M('#0b0b0d', { rough: 0.5 }));            // print slot
+    add(xf(box(0.36, 0.008, 0.52), { rx: 0.06, t: [TX + 0.64, PY + 0.155, TZ] }), M('#f6f3ec', { rough: 0.6 })); // a print coming out
+    add(xf(sphere(0.022, 8), { t: [TX + 0.48, PY + 0.5, TZ + 0.3] }), M('#7CFC9A', { emissive: [0.4, 1.6, 0.6] }));
 
     if (bd && bd.float) add(grid(1, 1, (u, v) => [0.5 + (u - 0.5) * 34, -3.4, 3 + (v - 0.5) * 32]), M('#000000', { kind: 5 }));
     const vs = `#version 300 es
@@ -258,7 +263,7 @@ void main(){
   if((uKind>1.5&&uKind<2.5)||uKind>3.5){
     float d=min(${f(W/2)}-abs(vPos.x), ${f(HD2)}-abs(vPos.z)); if(d>0.0) ao*=1.0-0.45*exp(-d*3.0);
     ao*=1.0-0.6*blob(vPos.xz, vec2(${f(BX)},${f(BZ)}), vec2(0.9,1.25));
-    ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},-2.50), vec2(0.55)); ao*=1.0-0.5*blob(vPos.xz, vec2(${f(-W / 2 + 1.0)},2.50), vec2(0.55));
+    ao*=1.0-0.45*blob(vPos.xz, vec2(${f(BX)},2.35), vec2(0.7,0.8));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S1)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S1)}), vec2(0.35));
     ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO - 2.3)},${f(S2)}), vec2(0.35)); ao*=1.0-0.35*blob(vPos.xz, vec2(${f(XO + 2.3)},${f(S2)}), vec2(0.35));
   }
