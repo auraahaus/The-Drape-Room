@@ -236,7 +236,8 @@
     if (!validate()) {
       var phoneEl = form.querySelector('[type="tel"]');
       var phoneBad = phoneEl && phoneEl.getAttribute("aria-invalid") === "true";
-      setStatus("Please fill in the highlighted fields." + (phoneBad ? " Your mobile needs all 10 digits." : ""), "error");
+      var phoneMsg = !phoneBad ? "" : (phoneEl.value.trim() ? " Your mobile needs all 10 digits." : " A mobile number is required.");
+      setStatus("Please fill in the highlighted fields." + phoneMsg, "error");
       return;
     }
 
