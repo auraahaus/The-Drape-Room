@@ -173,7 +173,7 @@ function buildScene(canvas, onInteract, opts) {
     });
     [XO - 2.3, XO + 2.3].forEach((x) => add(tube(bez([x, 2.85, S1], [x, 2.1, S1 + 1.5], [x, 2.85, S2], 30), 0.06, [1, 0, 0]), M('#5b1a22', { rough: 0.6 })));
     } else {
-      // Gold pedestals with red roses either side of the room, and a crystal chandelier over the front
+      // White pedestals with red roses either side of the room
       const rose = M('#5c0614', { rough: 0.5 }), leaf = M('#17301b', { rough: 0.6 });
       let rs = 3; const rr = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
       [[-W / 2 - 3.2, HD2 + 1.2], [W / 2 + 3.2, HD2 + 1.2]].forEach(([px, pz]) => {
