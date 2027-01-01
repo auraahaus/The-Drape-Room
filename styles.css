@@ -301,3 +301,24 @@ html.has-cursor select { cursor: default !important; }
 .cur-ring { width: 34px; height: 34px; box-sizing: border-box; border: 1.5px solid #B8965A; border-radius: 17px; will-change: transform, width, height; }
 html.cursor-on .cur-dot, html.cursor-on .cur-ring { opacity: 1; }
 .btn, .topbar-cta { transition: translate .25s ease; }
+
+/* Just the booth: prices, inclusions, add-ons */
+.pkg-grid .listing { gap: 12px; }
+.listing-feature { border: 3px double var(--ink); }
+.price { font-family: var(--display); font-size: 34px; line-height: 1.1; }
+.price-from, .price-tax { font-family: var(--body); font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); vertical-align: middle; }
+.price-hours { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.incl { margin: 4px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; }
+.incl li { padding: 7px 0 7px 18px; border-top: 1px solid rgba(21,20,19,.14); position: relative; }
+.incl li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--ink); }
+.pkg-cta { margin-top: auto; padding-top: 8px; }
+.btn-sm { padding: 12px 18px; font-size: 11px; }
+.price-note { margin-top: 18px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+.addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+@media (max-width: 760px) { .addons { grid-template-columns: 1fr; } }
+.addon-group { border: 1px solid var(--ink); padding: 20px 24px; }
+.addon-title { font-family: var(--display); font-size: 26px; line-height: 1.1; margin-bottom: 10px; }
+.addon-list { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.addon-list li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid rgba(21,20,19,.14); }
+.addon-price { white-space: nowrap; font-weight: 600; }
+.booth-link { margin-top: 18px; font-size: 15px; }

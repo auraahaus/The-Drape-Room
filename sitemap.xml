@@ -12,4 +12,10 @@
     <loc>https://www.thedraperoom.ca/corporate</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://www.thedraperoom.ca/booth</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter+Tight:wght@400;500;600&family=Parisienne&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=25">
+  <link rel="stylesheet" href="/styles.css?v=26">
 
   <script type="application/ld+json">
   {
@@ -86,6 +86,7 @@
           <ul id="site-menu" class="menu-list" data-menu-list hidden>
             <li><a href="/weddings">Weddings</a></li>
             <li><a href="/corporate">Corporate</a></li>
+            <li><a href="/booth">Just the booth</a></li>
             <li><a href="#classifieds">Packages</a></li>
           </ul>
         </div>
@@ -200,6 +201,7 @@
             <p>Send your palette, invitation or brand guide with your inquiry, and we'll dress the room to match. A checkered floor can be added to any package, at an extra cost.</p>
           </div>
         </div>
+        <p class="booth-link">Just need the photo booth, without the room? <a href="/booth">See Just the booth, from $499 →</a></p>
       </section>
 
       <section id="society" class="society rule-top section-gap" aria-labelledby="society-title">
@@ -333,15 +335,24 @@
             <select id="f-package" name="package" required aria-required="true">
               <option value="">Select…</option>
               <option value="Recommend the best fit for my guest count">Recommend the best fit for my guest count</option>
-              <option value="The Booth">The Booth · 6 × 8 ft</option>
-              <option value="The Salon">The Salon · 8 × 10 ft</option>
-              <option value="The Grand">The Grand · 10 × 10 ft</option>
+              <optgroup label="The Drape Room">
+                <option value="The Booth">The Booth · 6 × 8 ft draped room</option>
+                <option value="The Salon">The Salon · 8 × 10 ft draped room</option>
+                <option value="The Grand">The Grand · 10 × 10 ft draped room</option>
+              </optgroup>
+              <optgroup label="Just the booth (no draped room)">
+                <option value="Just the booth: Social (digital only)">Social · digital only · from $499</option>
+                <option value="Just the booth: Signature (with prints)">Signature · with prints · from $649</option>
+                <option value="Just the booth: Editorial">Editorial · from $949</option>
+              </optgroup>
             </select>
           </div>
           <div class="field field-full">
             <label for="f-budget">Budget <span class="optional">(optional)</span></label>
             <select id="f-budget" name="budget">
               <option value="">Select…</option>
+              <option value="$500-$1,000">$500–$1,000</option>
+              <option value="$1,000-$1,500">$1,000–$1,500</option>
               <option value="$1,500-$2,000">$1,500–$2,000</option>
               <option value="$2,000-$3,000">$2,000–$3,000</option>
               <option value="$3,000+">$3,000+</option>
@@ -404,7 +415,7 @@
   </div>
 
   <script src="/assets/scene.js?v=28" defer></script>
-  <script src="/assets/site.js?v=17" defer></script>
+  <script src="/assets/site.js?v=18" defer></script>
   <script src="/assets/cursor.js?v=1" defer></script>
 </body>
 </html>

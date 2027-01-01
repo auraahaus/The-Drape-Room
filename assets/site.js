@@ -201,6 +201,14 @@
     status.className = "form-status" + (kind ? " is-" + kind : "");
   }
 
+  // Arriving from "Just the booth" with ?package=social|signature|editorial preselects that package.
+  (function () {
+    var want = (new URLSearchParams(location.search).get("package") || "").toLowerCase();
+    var map = { social: "Just the booth: Social (digital only)", signature: "Just the booth: Signature (with prints)", editorial: "Just the booth: Editorial", booth: "The Booth", salon: "The Salon", grand: "The Grand" };
+    var sel = form.querySelector('select[name="package"]');
+    if (sel && map[want] && sel.querySelector('option[value="' + map[want] + '"]')) sel.value = map[want];
+  })();
+
   // Ask who referred them when they pick a referral source.
   var sourceSel = form.querySelector("[data-source]");
   var refField = form.querySelector("[data-referrer-field]");
