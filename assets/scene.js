@@ -98,11 +98,11 @@ function buildScene(canvas, onInteract, opts) {
         let z = amp * Math.sin((x / per) * Math.PI * 2 + wob) + (room ? 0.05 * Math.sin((x / 0.23) * Math.PI * 2 + seed) * (0.4 + vv) : 0.04 * Math.sin((x / 0.11) * Math.PI * 2) * vv);
         if (vv > 0.96 && h0 > 2) z += (vv - 0.96) * 4;
         let y = fnY(v);
-        if (dir && y < 1.35) { // velvet pooling on the floor, as on the real booth (extra length runs onto the floor)
-          const f = Math.pow(1 - y / 1.35, 1.6), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
+        if (dir && y < 0.95) { // velvet pooling on the floor, as on the real booth
+          const f = Math.pow(1 - y / 0.95, 1.7), rip = Math.sin(x * 2.3 + seed) * 0.6 + Math.sin(x * 5.1 + seed * 3) * 0.4;
           const ends = Math.pow(Math.min(1, Math.abs(x) / (width / 2)), 5);   // 0 mid-wall, 1 at the ends
           const lump = Math.pow(Math.max(0, Math.sin(x * 0.75 + seed * 1.3)), 2) * 0.6 + Math.pow(Math.max(0, Math.sin(x * 1.9 + seed * 2.1)), 2) * 0.4; // gentle swells along the hem
-          z += dir * f * (0.5 + 0.22 * lump + 0.45 * ends + 0.18 * rip); y -= f * (0.2 + 0.05 * Math.sin(x * 3.7 + seed));
+          z += dir * f * (0.3 + 0.18 * lump + 0.42 * ends + 0.16 * rip); y -= f * (0.12 + 0.05 * Math.sin(x * 3.7 + seed));
         }
         return [x, y, z];
       });
@@ -126,7 +126,7 @@ function buildScene(canvas, onInteract, opts) {
       add(grid(140, 90, (u, v) => {
         const y = v * H; const w = y >= YT ? 0.5 + 1.55 * Math.pow((y - YT) / (H - YT), 0.75) : 0.5 + 0.7 * Math.pow((YT - y) / YT, 1.3);
         let z = 0.07 * Math.sqrt(2.05 / w) * Math.sin(u * 7 * Math.PI * 2) + 0.18 * Math.exp(-Math.pow((y - YT) / 0.9, 2)) * u;
-        if (y < 1.2) z += Math.pow((1.2 - y) / 1.2, 1.6) * (0.8 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
+        if (y < 0.9) z += Math.pow((0.9 - y) / 0.9, 1.6) * (0.65 + 0.2 * Math.sin(u * 9)) * (0.4 + u);
         return [edge + dir * u * w, y, HD2 + 0.18 + z];
       }), fabric);
       add(xf(torus(0.3, 0.12, 40, 16), { s: [1, 0.7, 1], rx: Math.PI / 2, t: [edge + dir * 0.3, YT, HD2 + 0.26] }), gold);
