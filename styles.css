@@ -292,15 +292,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .colophon-logo-link { display: inline-block; }
 .colophon-logo { display: block; width: min(260px, 70vw); height: auto; }
 
-/* Magnetic ring cursor (assets/cursor.js): mouse and trackpad only */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), html.has-cursor textarea { cursor: text !important; }
-html.has-cursor select { cursor: default !important; }
-.cur-dot, .cur-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 9999; opacity: 0; transition: opacity .2s ease; }
-.cur-dot { width: 6px; height: 6px; border-radius: 50%; background: #B8965A; }
-.cur-ring { width: 34px; height: 34px; box-sizing: border-box; border: 1.5px solid #B8965A; border-radius: 17px; will-change: transform, width, height; }
-html.cursor-on .cur-dot, html.cursor-on .cur-ring { opacity: 1; }
-.btn, .topbar-cta { transition: translate .25s ease; }
 
 /* Just the booth: prices, inclusions, add-ons */
 .pkg-grid .listing { gap: 12px; }
